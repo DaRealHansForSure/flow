@@ -4,6 +4,8 @@ import {
   AuthStandardClientScopes,
   type AuthCreatePairingCredentialInput,
   EnvironmentHttpApi,
+  MCP_ACCESS_TOKEN_TYPE,
+  MCP_TOKEN_EXCHANGE_GRANT_TYPE,
   mcpClientScopes,
 } from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
@@ -292,6 +294,23 @@ it.live("signs in with a pairing code and issues a token only /mcp accepts", () 
       expect(token.scope).toBe("orchestration:read orchestration:operate");
 
       expect((yield* exchange(verifier)).status).toBe(400);
+
+      // Only a linked environment's token renews itself, never an outside agent's.
+      const renew = (body: Record<string, string>) =>
+        handler(
+          at(
+            "/oauth/mcp/token",
+            form({
+              grant_type: MCP_TOKEN_EXCHANGE_GRANT_TYPE,
+              subject_token: token.access_token,
+              ...body,
+            }),
+          ),
+        ).pipe(Effect.flatMap((response) => json<{ error: string }>(response)));
+      expect(yield* renew({})).toMatchObject({ error: "invalid_request" });
+      expect(yield* renew({ subject_token_type: MCP_ACCESS_TOKEN_TYPE })).toMatchObject({
+        error: "invalid_grant",
+      });
 
       const client = yield* auth.authenticateMcpClient(
         HttpServerRequest.fromWeb(

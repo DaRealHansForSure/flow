@@ -114,6 +114,10 @@ every change.
 - **Network access reaches the Flow service.** Settings > Sharing & access > Network access now
   opens the Flow service to your network and shows its real LAN and Tailscale addresses, so other
   devices can connect. Changing it restarts the service, which ends running chats.
+- **Linked environments renew themselves.** A link (Settings > Linked environments) trades its
+  own token for a fresh one in its last 10 days, with the same access, so it no longer needs a new
+  pairing code every 30 days. Both machines need a version that renews; revoking the link on the
+  other machine still ends it, and an expired link still needs linking again.
 
 ### Desktop
 

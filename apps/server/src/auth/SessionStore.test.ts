@@ -360,6 +360,34 @@ it.layer(NodeServices.layer)("SessionStore.layer", (it) => {
     }).pipe(Effect.provide(Layer.mergeAll(layerSessionStore(), SqlitePersistence.layerMemory))),
   );
 
+  it.effect("a renewal racing a revocation issues nothing, so the revoked session stays gone", () =>
+    Effect.gen(function* () {
+      const sessions = yield* SessionStore.SessionStore;
+      const renewal = {
+        subject: "mcp-client",
+        method: "bearer-access-token",
+        requireReplacement: true,
+      } as const;
+      const previous = yield* sessions.issue(renewal);
+      yield* sessions.revoke(previous.sessionId);
+
+      const error = yield* sessions
+        .issue({ ...renewal, replaceSessionId: previous.sessionId })
+        .pipe(Effect.flip);
+      expect(error).toMatchObject({
+        _tag: "SessionReplacementGoneError",
+        sessionId: previous.sessionId,
+      });
+      expect(yield* sessions.listActive()).toEqual([]);
+
+      const live = yield* sessions.issue(renewal);
+      const renewed = yield* sessions.issue({ ...renewal, replaceSessionId: live.sessionId });
+      expect((yield* sessions.listActive()).map((session) => session.sessionId)).toEqual([
+        renewed.sessionId,
+      ]);
+    }).pipe(Effect.provide(Layer.mergeAll(layerSessionStore(), SqlitePersistence.layerMemory))),
+  );
+
   it.effect.each(["insert", "revoke"] as const)(
     "keeps existing browser sessions valid when replacement cannot %s",
     (operation) =>

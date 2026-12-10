@@ -14,7 +14,9 @@ import {
   type AuthEnvironmentScope,
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
+  MCP_ACCESS_TOKEN_TYPE,
   MCP_PEER_LINK_SOFTWARE_ID,
+  MCP_TOKEN_EXCHANGE_GRANT_TYPE,
   mcpClientScopes,
 } from "@t3tools/contracts";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
@@ -478,10 +480,73 @@ const make = Effect.gen(function* () {
       iss: authorization.issuer,
     });
 
+  /**
+   * A peer link trades its own valid token for a fresh one (RFC 8693), so it
+   * outlives the session lifetime without a new pairing code. The token is
+   * the only credential: what it may do carries over unchanged.
+   */
+  const renewPeerLink = Effect.fn("McpOAuth.renewPeerLink")(function* ({
+    request,
+    urls,
+    token,
+  }: {
+    readonly request: HttpServerRequest.HttpServerRequest;
+    readonly urls: McpOAuthUrls;
+    readonly token: AuthMcpTokenRequest;
+  }) {
+    const fail = (error: AuthMcpTokenError["error"], description: string) =>
+      new AuthMcpTokenError({ error, error_description: description });
+    if (!token.subject_token || token.subject_token_type !== MCP_ACCESS_TOKEN_TYPE) {
+      return yield* fail(
+        "invalid_request",
+        `subject_token and subject_token_type=${MCP_ACCESS_TOKEN_TYPE} are required.`,
+      );
+    }
+    if (!sameResource(urls, token.resource)) {
+      return yield* fail("invalid_grant", `This server only issues tokens for ${urls.resource}.`);
+    }
+    if (!(yield* linksEnabled)) {
+      return yield* fail(
+        "invalid_grant",
+        "Linked environments is off on that machine. Turn it on in its Settings → Labs.",
+      );
+    }
+    const renewed = yield* environmentAuth
+      .renewMcpPeerLinkSession({
+        token: token.subject_token,
+        client: deriveAuthClientMetadata({ request }),
+      })
+      .pipe(
+        Effect.catch((cause) =>
+          cause._tag === "ServerAuthInvalidCredentialError"
+            ? Effect.fail(
+                fail("invalid_grant", "The link's token is revoked, expired or not a link's."),
+              )
+            : Effect.logError("Could not renew a peer link's session.", { cause }).pipe(
+                Effect.andThen(
+                  Effect.fail(fail("invalid_grant", "The session could not be renewed.")),
+                ),
+              ),
+        ),
+      );
+    const now = yield* Clock.currentTimeMillis;
+    yield* Effect.logInfo("Renewed a peer link's session.", { access: renewed.access });
+    return {
+      access_token: renewed.token,
+      token_type: "Bearer",
+      expires_in: Math.max(0, Math.floor((renewed.expiresAt.epochMilliseconds - now) / 1000)),
+      scope: encodeOAuthScope(mcpClientScopes(renewed.access)),
+      issued_token_type: MCP_ACCESS_TOKEN_TYPE,
+    } satisfies AuthMcpTokenResult;
+  });
+
   const exchangeCode: McpOAuth["Service"]["exchangeCode"] = Effect.fn("McpOAuth.exchangeCode")(
     function* ({ request, urls, token }) {
       const fail = (error: AuthMcpTokenError["error"], description: string) =>
         new AuthMcpTokenError({ error, error_description: description });
+      if (token.grant_type === MCP_TOKEN_EXCHANGE_GRANT_TYPE) {
+        return yield* renewPeerLink({ request, urls, token });
+      }
       if (token.grant_type !== "authorization_code") {
         return yield* fail("unsupported_grant_type", "Only authorization_code is supported.");
       }

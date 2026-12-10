@@ -3,6 +3,7 @@ import { NodeHttpServer } from "@effect/platform-node";
 import { type ExecutionEnvironmentDescriptor, OrchestratorMcpFailure } from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
 import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -29,6 +30,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import {
   descriptorOf,
   layerLinkingEnvironment,
+  linkTo,
   servePeer,
   type ServedPeer,
 } from "./PeerLinks.testkit.ts";
@@ -413,6 +415,100 @@ it.effect("tells the agent to link again once the peer revokes the link or it ex
       expect(expired.code).toBe("capability_denied");
       expect(expired.message).toContain("expired");
       expect(yield* Ref.get(b.bearers)).toEqual([]);
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+);
+
+it.effect("renews a link with its own token once a third of its life is left", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveB(box);
+      const a = yield* makeA(laptop);
+      const linked = yield* linkTo(a.links, b, "approval-required");
+      const [first] = yield* linkedSessions(b);
+      expect((yield* a.links.list).map((link) => link.autoRenews)).toEqual([true]);
+
+      // Twenty days are left: not due yet, and the peer is not asked.
+      yield* TestClock.adjust(Duration.days(10));
+      yield* Ref.set(b.probes, 0);
+      expect(yield* a.links.renewDue).toEqual([]);
+      expect(yield* Ref.get(b.probes)).toBe(0);
+
+      yield* TestClock.adjust(Duration.days(11));
+      expect(yield* a.links.renewDue).toEqual([box.environmentId]);
+      const renewed = Option.getOrThrow(yield* a.links.get(box.environmentId));
+      expect(renewed).toMatchObject({
+        access: "approval-required",
+        linkedAt: linked.linkedAt,
+        lastError: null,
+      });
+      expect(Duration.toDays(DateTime.distance(linked.expiresAt, renewed.expiresAt))).toBe(21);
+      // The peer still lists one session for the link, a new one with the same access.
+      const sessions = yield* linkedSessions(b);
+      expect(sessions.map((session) => session.client.label)).toEqual([`${BRAND.name} · Laptop`]);
+      expect(sessions[0]!.sessionId).not.toBe(first!.sessionId);
+      expect(sessions[0]!.scopes).toEqual(first!.scopes);
+      expect(yield* probe(a)).toEqual({
+        caller: `${BRAND.name} · Laptop`,
+        modes: "approval-required/default",
+      });
+
+      // Past the old expiry the link keeps working on the renewed token.
+      yield* TestClock.adjust(Duration.days(10));
+      expect((yield* a.links.list).map((link) => link.status)).toEqual(["reachable"]);
+      yield* probe(a);
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+);
+
+it.effect("a peer without renewal keeps the link as it was, and asks for no token", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveB(descriptorOf("environment-box", "Box", { peerLinkRenewal: false }));
+      const a = yield* makeA(laptop);
+      const linked = yield* linkTo(a.links, b);
+      const [session] = yield* linkedSessions(b);
+      expect((yield* a.links.list).map((link) => link.autoRenews)).toEqual([false]);
+
+      yield* TestClock.adjust(Duration.days(25));
+      expect(yield* a.links.renewDue).toEqual([]);
+      expect(Option.getOrThrow(yield* a.links.get(box.environmentId))).toMatchObject({
+        expiresAt: linked.expiresAt,
+        lastError: null,
+      });
+      expect((yield* linkedSessions(b)).map((current) => current.sessionId)).toEqual([
+        session!.sessionId,
+      ]);
+      yield* probe(a);
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+);
+
+it.effect("a revoked or expired link is never renewed, and says to link it again", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveB(box);
+      const a = yield* makeA(laptop);
+      yield* linkTo(a.links, b);
+      const [session] = yield* linkedSessions(b);
+      yield* b.auth.revokeSession(session!.sessionId);
+
+      yield* TestClock.adjust(Duration.days(25));
+      expect(yield* a.links.renewDue).toEqual([]);
+      expect(yield* linkedSessions(b)).toEqual([]);
+      const refused = Option.getOrThrow(yield* a.links.get(box.environmentId));
+      expect(refused.lastError).toContain("Box refused to renew the link");
+      expect(refused.lastError).toContain("Link it again");
+      const revoked = yield* probe(a).pipe(Effect.flip);
+      expect(revoked.message).toContain("revoked there");
+
+      // Expired: only a new pairing code brings it back, so the peer is not asked.
+      yield* linkTo(a.links, b);
+      yield* TestClock.adjust(Duration.days(31));
+      yield* Ref.set(b.probes, 0);
+      expect(yield* a.links.renewDue).toEqual([]);
+      expect(yield* Ref.get(b.probes)).toBe(0);
+      expect((yield* a.links.list).map((link) => link.status)).toEqual(["expired"]);
     }),
   ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );

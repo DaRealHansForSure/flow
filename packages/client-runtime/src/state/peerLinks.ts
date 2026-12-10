@@ -48,7 +48,12 @@ export function createPeerLinkEnvironmentAtoms<R, E>(
 const EXPIRY_WARNING_DAYS = 5;
 
 export type PeerLinkHealth =
-  | { readonly kind: "reachable"; readonly expiresInDays: number | null }
+  | {
+      readonly kind: "reachable";
+      readonly expiresInDays: number | null;
+      /** The peer renews the link before it expires, so it needs no new pairing code. */
+      readonly autoRenews: boolean;
+    }
   | { readonly kind: "unreachable"; readonly detail: string | null }
   | { readonly kind: "failing"; readonly detail: string }
   | { readonly kind: "expired" };
@@ -65,5 +70,9 @@ export function peerLinkHealth(link: PeerLinkSummary, now: DateTime.Utc): PeerLi
   if (link.status === "unreachable") return { kind: "unreachable", detail: link.lastError };
   if (link.lastError !== null) return { kind: "failing", detail: link.lastError };
   const days = Math.ceil(Duration.toDays(DateTime.distance(now, link.expiresAt)));
-  return { kind: "reachable", expiresInDays: days <= EXPIRY_WARNING_DAYS ? days : null };
+  return {
+    kind: "reachable",
+    expiresInDays: days <= EXPIRY_WARNING_DAYS ? days : null,
+    autoRenews: link.autoRenews === true,
+  };
 }

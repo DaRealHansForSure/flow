@@ -11,9 +11,11 @@ import {
 } from "@t3tools/shared/dpop";
 import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
+import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
@@ -325,6 +327,68 @@ it.layer(NodeServices.layer)("EnvironmentAuth.layer", (it) => {
       const after = yield* Effect.exit(serverAuth.authenticateHttpRequest(request));
       expect(after._tag).toBe("Failure");
     }).pipe(Effect.provide(layerEnvironmentAuth({ mode: "web", host: "192.168.1.50" }))),
+  );
+
+  it.effect(
+    "renews a peer link's own session with the same access, and nothing else or once revoked or expired",
+    () =>
+      Effect.gen(function* () {
+        const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const client = { deviceType: "unknown", ipAddress: "100.64.0.2" } as const;
+        const issueLink = (access: "read-only" | "auto", peerLink = true) =>
+          serverAuth.issueMcpClientSession({
+            label: `${BRAND.name} · Laptop`,
+            access,
+            peerLink,
+            client,
+          });
+        const authenticate = (token: string) =>
+          serverAuth.authenticateMcpClient(makeBearerRequest(token));
+        const refused = (token: string) =>
+          serverAuth.renewMcpPeerLinkSession({ token, client }).pipe(Effect.flip);
+
+        for (const access of ["read-only", "auto"] as const) {
+          const linked = yield* issueLink(access);
+          yield* TestClock.adjust(Duration.days(20));
+          const renewed = yield* serverAuth.renewMcpPeerLinkSession({
+            token: linked.token,
+            client,
+          });
+          // Never wider than the link: the same access, still a link's, under its name.
+          expect(renewed.access).toBe(access);
+          expect(yield* authenticate(renewed.token)).toEqual({
+            sessionId: renewed.sessionId,
+            label: `${BRAND.name} · Laptop`,
+            access,
+            peerLink: true,
+          });
+          expect(DateTime.distance(linked.expiresAt, renewed.expiresAt).pipe(Duration.toDays)).toBe(
+            20,
+          );
+          // The old token ends as the new one starts, and cannot renew again.
+          expect((yield* Effect.exit(authenticate(linked.token)))._tag).toBe("Failure");
+          expect((yield* refused(linked.token))._tag).toBe("ServerAuthInvalidCredentialError");
+        }
+
+        // Only a link's own MCP session renews itself.
+        expect((yield* refused((yield* issueLink("auto", false)).token))._tag).toBe(
+          "ServerAuthInvalidCredentialError",
+        );
+        expect((yield* refused((yield* serverAuth.issueSession()).token))._tag).toBe(
+          "ServerAuthInvalidCredentialError",
+        );
+
+        // Revoking it in Connections ends it for good.
+        const revoked = yield* issueLink("auto");
+        yield* serverAuth.revokeSession(revoked.sessionId);
+        const before = (yield* serverAuth.listSessions()).length;
+        expect((yield* refused(revoked.token))._tag).toBe("ServerAuthInvalidCredentialError");
+        expect((yield* serverAuth.listSessions()).length).toBe(before);
+
+        const expired = yield* issueLink("auto");
+        yield* TestClock.adjust(Duration.days(31));
+        expect((yield* refused(expired.token))._tag).toBe("ServerAuthInvalidCredentialError");
+      }).pipe(Effect.provide(layerEnvironmentAuth())),
   );
 
   it.effect("preserves pairing grants after rejecting scopes they do not grant", () =>

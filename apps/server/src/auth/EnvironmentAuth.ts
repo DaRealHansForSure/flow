@@ -552,6 +552,23 @@ export class EnvironmentAuth extends Context.Service<
       },
       ServerAuthInternalError
     >;
+    /**
+     * Reissues a peer link's own session in its place: same scopes, access and
+     * client, a fresh lifetime, and the presented token revoked in the same
+     * step. A revoked or expired session is refused and stays that way.
+     */
+    readonly renewMcpPeerLinkSession: (input: {
+      readonly token: string;
+      readonly client: AuthClientMetadata;
+    }) => Effect.Effect<
+      {
+        readonly sessionId: AuthSessionId;
+        readonly token: string;
+        readonly access: AuthMcpClientAccess;
+        readonly expiresAt: DateTime.DateTime;
+      },
+      ServerAuthInvalidCredentialError | ServerAuthInternalError
+    >;
     /** Spends a code covering all granted scopes. Rejects desktop grants and leaves refused proof-bound codes unspent. */
     readonly consumeMcpApprovalCode: (
       code: string,
@@ -607,6 +624,11 @@ const rejectMcpClientAudience = <S extends { readonly subject: string }>(session
         }),
       ).pipe(Effect.tap(() => Effect.logWarning("Rejected an MCP client session outside /mcp.")))
     : Effect.succeed(session);
+
+const mcpClientAccess = (session: SessionStore.VerifiedSession): AuthMcpClientAccess =>
+  session.scopes.includes(AuthOrchestrationOperateScope)
+    ? (session.runtimeModeCeiling ?? "approval-required")
+    : "read-only";
 
 const mapSessionVerificationErrors = <A, R>(
   effect: Effect.Effect<A, SessionStore.SessionCredentialError, R>,
@@ -1298,9 +1320,7 @@ export const make = Effect.gen(function* () {
           ? Effect.succeed({
               sessionId: session.sessionId,
               label: session.client.label ?? "MCP client",
-              access: session.scopes.includes(AuthOrchestrationOperateScope)
-                ? (session.runtimeModeCeiling ?? "approval-required")
-                : "read-only",
+              access: mcpClientAccess(session),
               peerLink: session.peerLink === true,
             } satisfies McpClientSession)
           : Effect.fail(
@@ -1333,6 +1353,55 @@ export const make = Effect.gen(function* () {
         Effect.mapError((cause) => new ServerAuthSessionTokenIssueError({ cause })),
         Effect.withSpan("EnvironmentAuth.issueMcpClientSession"),
       );
+
+  const renewMcpPeerLinkSession: EnvironmentAuth["Service"]["renewMcpPeerLinkSession"] = Effect.fn(
+    "EnvironmentAuth.renewMcpPeerLinkSession",
+  )(function* (input) {
+    const session = yield* sessions.verify(input.token).pipe(mapSessionVerificationErrors);
+    if (
+      session.subject !== MCP_CLIENT_SUBJECT ||
+      session.method !== "bearer-access-token" ||
+      session.peerLink !== true
+    ) {
+      return yield* new ServerAuthInvalidCredentialError({
+        diagnostic: "Only a peer link's session can renew itself.",
+      });
+    }
+    const issued = yield* sessions
+      .issue({
+        subject: MCP_CLIENT_SUBJECT,
+        method: "bearer-access-token",
+        scopes: session.scopes,
+        ttl: MCP_CLIENT_SESSION_TTL,
+        ...(session.runtimeModeCeiling === undefined
+          ? {}
+          : { runtimeModeCeiling: session.runtimeModeCeiling }),
+        peerLink: true,
+        client: {
+          ...input.client,
+          ...(session.client.label === undefined ? {} : { label: session.client.label }),
+          deviceType: "bot",
+        },
+        replaceSessionId: session.sessionId,
+        requireReplacement: true,
+      })
+      .pipe(
+        Effect.mapError((cause) =>
+          cause._tag === "SessionReplacementGoneError"
+            ? new ServerAuthInvalidCredentialError({
+                diagnostic: "The session was revoked or expired while renewing.",
+                cause,
+              })
+            : new ServerAuthSessionTokenIssueError({ cause }),
+        ),
+      );
+    return {
+      sessionId: issued.sessionId,
+      token: issued.token,
+      access: mcpClientAccess(session),
+      expiresAt: issued.expiresAt,
+    };
+  });
 
   const authenticateBrowserSession: EnvironmentAuth["Service"]["authenticateBrowserSession"] = (
     request,
@@ -1394,6 +1463,7 @@ export const make = Effect.gen(function* () {
     issueStartupPairingUrl,
     authenticateMcpClient,
     issueMcpClientSession,
+    renewMcpPeerLinkSession,
     consumeMcpApprovalCode,
     authenticateBrowserSession,
   });
