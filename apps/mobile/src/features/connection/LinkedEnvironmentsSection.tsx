@@ -55,8 +55,10 @@ export function LinkedEnvironmentsSection(props: {
                 : health.kind === "failing"
                   ? health.detail
                   : health.expiresInDays !== null
-                    ? `Expires in ${health.expiresInDays} ${health.expiresInDays === 1 ? "day" : "days"}`
-                    : "Reachable";
+                    ? `Expires in ${health.expiresInDays} ${health.expiresInDays === 1 ? "day" : "days"}. ${health.autoRenews ? "Renews automatically." : "Link it again to renew."}`
+                    : health.autoRenews
+                      ? "Renews automatically"
+                      : "Reachable";
           return (
             <View key={link.environmentId} className="gap-0.5 p-4">
               <Text className="text-base font-t3-bold text-foreground">{link.label}</Text>

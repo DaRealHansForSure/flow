@@ -1,14 +1,14 @@
 # Worklog
 
-Updated: 2026-11-11 23:58
+Updated: 2026-12-10 09:07
 
 ## Current focus
 
-- **Topic:** Release 0.2.4 (service and desktop): Update all for connected environments
-- **Goal:** `flow-v0.2.4` published with the service and the desktop app from `release`
-- **Branch:** develop; `main` and `release` carry 0.2.4
-- **Last step done:** 0.2.4 branches rebuilt and force-pushed; old 0.2.4 tags removed
-- **Next step:** delete the old "Flow 0.2.4" release on GitHub, then run "Flow release" on `release` with 0.2.4
+- **Topic:** Auto-renewal of linked environment (peer link) tokens
+- **Goal:** a valid link trades its own token for a fresh one in its last 10 days, no new pairing code
+- **Branch:** feat/peer-link-renewal (from main at 0.2.4), one commit, not pushed
+- **Last step done:** token exchange on `/oauth/mcp/token`, hourly renewal on the linking side, UI copy, tests
+- **Next step:** owner review; merge into develop, then release so both linked machines run it
 - **Open questions / blockers:** `flowApplyBrowserUpdate` missing in `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
@@ -35,6 +35,7 @@ Updated: 2026-11-11 23:58
 
 ## History
 
+- 2026-12-10 09:07 - Linked environments renew their tokens (feat/peer-link-renewal), awaiting review
 - 2026-11-11 23:58 - 0.2.4 branches rebuilt and force-pushed; release run waits for the owner
 - 2026-11-11 23:27 - 0.2.4 cut from develop after PR #1; worklog compacted to the limits
 - 2026-10-31 15:45 - 0.2.3 released (service and desktop), main merged back into develop

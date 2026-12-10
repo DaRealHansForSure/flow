@@ -450,6 +450,9 @@ export type AuthMcpAuthorizationServerMetadata = typeof AuthMcpAuthorizationServ
  * within that link. Claiming it only ever adds limits.
  */
 export const MCP_PEER_LINK_SOFTWARE_ID = "t3code-peer-link";
+/** RFC 8693 token exchange: a peer link trades its own valid token for a fresh one. */
+export const MCP_TOKEN_EXCHANGE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:token-exchange";
+export const MCP_ACCESS_TOKEN_TYPE = "urn:ietf:params:oauth:token-type:access_token";
 
 export const AuthMcpClientRegistration = Schema.Struct({
   client_name: Schema.optionalKey(Schema.String),
@@ -544,6 +547,8 @@ export const AuthMcpTokenRequest = Schema.Struct({
   client_id: Schema.optionalKey(Schema.String),
   code_verifier: Schema.optionalKey(Schema.String),
   resource: Schema.optionalKey(Schema.String),
+  subject_token: Schema.optionalKey(Schema.String),
+  subject_token_type: Schema.optionalKey(Schema.String),
 }).pipe(HttpApiSchema.asFormUrlEncoded());
 export type AuthMcpTokenRequest = typeof AuthMcpTokenRequest.Type;
 
@@ -552,6 +557,8 @@ export const AuthMcpTokenResult = Schema.Struct({
   token_type: Schema.Literal("Bearer"),
   expires_in: Schema.Number,
   scope: Schema.String,
+  /** Set on a token exchange (RFC 8693). */
+  issued_token_type: Schema.optionalKey(Schema.String),
 });
 export type AuthMcpTokenResult = typeof AuthMcpTokenResult.Type;
 

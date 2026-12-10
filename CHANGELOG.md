@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Linked environments renew themselves.** A link renews its token with the other machine in its
+  last 10 days, with the same access and no new pairing code, and Settings shows "Renews
+  automatically". Both machines need this version; an expired or revoked link still needs linking
+  again with a new pairing code.
+
 ## [0.2.4] - 2026-11-11
 
 ### Added

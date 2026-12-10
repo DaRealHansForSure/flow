@@ -49,6 +49,7 @@ export const descriptorOf = (
     repositoryIdentity: true,
     mcpModeLimitHeader: true,
     linkFence: true,
+    peerLinkRenewal: true,
     ...capabilities,
   },
 });

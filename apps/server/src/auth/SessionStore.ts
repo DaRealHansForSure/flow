@@ -280,6 +280,16 @@ export class SessionCredentialIssueError extends Schema.TaggedError<SessionCrede
   }
 }
 
+/** The session a renewal was to replace was revoked or expired first, so nothing was issued. */
+export class SessionReplacementGoneError extends Schema.TaggedError<SessionReplacementGoneError>()(
+  "SessionReplacementGoneError",
+  { sessionId: AuthSessionId },
+) {
+  override get message(): string {
+    return "The session to replace is no longer active.";
+  }
+}
+
 export class SessionCredentialVerificationError extends Schema.TaggedError<SessionCredentialVerificationError>()(
   "SessionCredentialVerificationError",
   {
@@ -385,7 +395,12 @@ export class SessionStore extends Context.Service<
       readonly peerLink?: boolean;
       readonly replaceActiveForSubjectAndMethod?: boolean;
       readonly replaceSessionId?: AuthSessionId;
-    }) => Effect.Effect<IssuedSession, SessionCredentialInternalError>;
+      /** With `replaceSessionId`: issue only in place of that session while it is still active. */
+      readonly requireReplacement?: boolean;
+    }) => Effect.Effect<
+      IssuedSession,
+      SessionCredentialInternalError | SessionReplacementGoneError
+    >;
     readonly verify: (token: string) => Effect.Effect<VerifiedSession, SessionCredentialError>;
     readonly issueWebSocketToken: (
       sessionId: AuthSessionId,
@@ -700,9 +715,17 @@ const make = Effect.gen(function* () {
               ...(input.replaceSessionId !== undefined
                 ? { replaceSessionId: input.replaceSessionId }
                 : {}),
+              ...(input.requireReplacement === true ? { requireReplacement: true } : {}),
             })
           : authSessions.create(sessionRecord).pipe(Effect.as([] as ReadonlyArray<AuthSessionId>))
       ).pipe(Effect.mapError((cause) => new SessionCredentialIssueError({ sessionId, cause })));
+      if (
+        input?.requireReplacement === true &&
+        input.replaceSessionId !== undefined &&
+        !replacedSessionIds.includes(input.replaceSessionId)
+      ) {
+        return yield* new SessionReplacementGoneError({ sessionId: input.replaceSessionId });
+      }
       if (replacedSessionIds.length > 0) {
         yield* Ref.update(connectedSessionsRef, (current) => {
           const next = new Map(current);
