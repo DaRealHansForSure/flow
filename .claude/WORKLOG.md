@@ -1,18 +1,20 @@
 # Worklog
 
-Updated: 2026-11-11 23:58
+Updated: 2027-01-01 12:00
 
 ## Current focus
 
-- **Topic:** Release 0.2.4 (service and desktop): Update all for connected environments
-- **Goal:** `flow-v0.2.4` published with the service and the desktop app from `release`
-- **Branch:** develop; `main` and `release` carry 0.2.4
-- **Last step done:** 0.2.4 branches rebuilt and force-pushed; old 0.2.4 tags removed
-- **Next step:** delete the old "Flow 0.2.4" release on GitHub, then run "Flow release" on `release` with 0.2.4
-- **Open questions / blockers:** `flowApplyBrowserUpdate` missing in `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
+- **Topic:** T3 Code sync after two months of drift
+- **Goal:** `develop` on a current T3 Code base without losing the fork's Brain and phone work
+- **Branch:** develop, 14 commits ahead of `origin/develop`, nothing pushed
+- **Last step done:** trial merge of `t3/main` (e87a8ba23f) aborted: 16939 commits behind, 509 conflicting files (184 `apps/web`, 135 `apps/server`)
+- **Next step:** owner decides how to sync: one merge of `t3/main`, or stepwise through the T3 release tags from v0.1.6 on
+- **Open questions / blockers:** `update_knowledge` tests written but not run, and not yet tried in the Dev Flow; no eval covers Brain tools; `flowApplyBrowserUpdate` missing in `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
 
+- 2027-01-01 - `update_knowledge` tool and Retire/Restore on the Brain page (9037b01c1), merged into develop
+- 2027-01-01 - Fork PR #3 merged: manage Brains in the app, chat groups, /clear (e3a8602ab)
 - 2026-11-11 - Update all for connected environments (PR #1, da71751cf), merged into develop
 - 2026-10-31 - Release 0.2.3 (service and desktop): Forget this device, Windows bundle, Background status
 - 2026-10-31 - Security review fixes F2-F4, plan feedback, Android Chrome Back, Windows bundle (develop)
