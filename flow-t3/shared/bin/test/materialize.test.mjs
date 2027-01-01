@@ -311,7 +311,8 @@ NodeTest.test("machine-scope rendering registers every tool once in user configu
 
 NodeTest.test("pre-approved tools are exactly the gateway's read tools", async () => {
   const { FLOW_READ_TOOLS } = await import("../lib/materialize.mjs");
-  const { SESSION_VERBS } = await import("../../graph-gateway/src/session-verbs.ts");
-  const reads = [...SESSION_VERBS].filter((name) => !["remember", "correct_graph"].includes(name));
+  const { SESSION_VERBS, SESSION_WRITE_VERBS } =
+    await import("../../graph-gateway/src/session-verbs.ts");
+  const reads = [...SESSION_VERBS].filter((name) => !SESSION_WRITE_VERBS.has(name));
   NodeAssert.deepEqual([...FLOW_READ_TOOLS].sort(), reads.sort());
 });

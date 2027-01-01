@@ -1,9 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { callVerb, verbs } from "./verbs.js";
-import { SESSION_VERBS } from "./session-verbs.js";
+import { SESSION_VERBS, SESSION_WRITE_VERBS } from "./session-verbs.js";
 
 const FLOW_NODE_IDS_META_KEY = "flow/nodeIds";
-const WRITING_VERBS = new Set(["remember", "correct_graph", "update_knowledge"]);
 
 function collectNodeIds(value: unknown, ids: Set<string>, depth = 0): void {
   if (ids.size >= 50 || depth > 6 || value === null || typeof value !== "object") return;
@@ -26,7 +25,7 @@ export function createSessionMcp(context: { graph: string; actor: string }) {
       description: verb.description,
       inputSchema: verb.shape,
       annotations: {
-        readOnlyHint: !WRITING_VERBS.has(name),
+        readOnlyHint: !SESSION_WRITE_VERBS.has(name),
         // update_knowledge can hide or rewrite what the whole team reads.
         destructiveHint: name === "update_knowledge",
         openWorldHint: false,

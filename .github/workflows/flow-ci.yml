@@ -96,6 +96,10 @@ jobs:
           (cd apps/server && npx tsc --noEmit -p .)
           (cd apps/web && npx tsc --noEmit -p .)
 
+      # The release workflow runs these against its bundle; a failure there stops a release.
+      - name: Brain command line tests
+        run: node --test scripts/cli-brains.test.mjs scripts/install-version.test.mjs flow-t3/shared/bin/test/*.test.mjs
+
       - name: Quick tests
         run: |
           vp run --filter @t3tools/contracts --filter @t3tools/shared --filter @t3tools/client-runtime test
