@@ -1,14 +1,14 @@
 # Worklog
 
-Updated: 2027-01-01 19:00
+Updated: 2027-01-01 19:30
 
 ## Current focus
 
 - **Topic:** T3 Code sync stopped at v0.1.7
 - **Goal:** keep `develop` working on the v0.1.7 base; take later T3 fixes one at a time
 - **Branch:** develop (54898c2f98), ahead of `origin/develop`, nothing pushed
-- **Last step done:** sync branch with T3 Code v0.1.6 and v0.1.7 merged into `develop`
-- **Next step:** fix or explain the two failing tests that came with the sync (Kiro model switch replay hangs; one AgentSessionScanner test), then push on the owner's word
+- **Last step done:** the failures that came with the sync are fixed; full test lanes pass on `develop` (server 6629, web unit 4992, web browser 759, packages 1622 after the last fix)
+- **Next step:** push `develop` on the owner's word
 - **Open questions / blockers:** owner decided on 2027-01-01 to stop whole-release T3 syncs because T3 drifts from the fork (from v0.1.7 to `t3/main`: 477 conflicting files); the "Syncing with upstream" section in `CLAUDE.md` still describes the old routine; managed policy limits are not shown in the fork's composer chip and project default permissions; `UsageService.test.ts` has a test that fails by date; fork PR #3 still open on GitHub with base `main`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
