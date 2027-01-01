@@ -49,6 +49,8 @@ export const BrainKnowledge = Schema.Struct({
   ),
   memories: Schema.Array(BrainMemory),
   documents: Schema.optionalKey(Schema.Array(BrainDocumentSummary)),
+  /** Fork: Auto-Docs and Auto-Skills hidden from agents until restored. */
+  retired: Schema.optionalKey(Schema.Array(BrainDocumentSummary)),
 });
 export type BrainKnowledge = typeof BrainKnowledge.Type;
 export const BrainSource = Schema.Struct({
@@ -280,6 +282,13 @@ export const BrainCommand = Schema.Union([
     action: Schema.Literal("readDocument"),
     workspaceId: Schema.String,
     documentId: Schema.String,
+  }),
+  /** Fork: hide an Auto-Doc or Auto-Skill from agents, or bring it back. Local Brains only. */
+  Schema.Struct({
+    action: Schema.Literal("updateDocument"),
+    workspaceId: Schema.String,
+    documentId: Schema.String,
+    operation: Schema.Literals(["retire", "restore"]),
   }),
   Schema.Struct({
     action: Schema.Literal("refreshGithub"),

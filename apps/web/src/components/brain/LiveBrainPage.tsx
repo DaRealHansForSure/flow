@@ -335,6 +335,7 @@ function BrainController({
               kind="doc"
               key={`docs:${environmentId}:${workspace.id}`}
               documents={workspace.knowledge.documents ?? []}
+              retired={workspace.knowledge.retired ?? []}
               environmentId={environmentId}
               workspaceId={workspace.id}
             />
@@ -347,6 +348,7 @@ function BrainController({
               kind="skill"
               key={`skills:${environmentId}:${workspace.id}`}
               documents={workspace.knowledge.documents ?? []}
+              retired={workspace.knowledge.retired ?? []}
               legacyMemories={workspace.knowledge.memories}
               environmentId={environmentId}
               workspaceId={workspace.id}

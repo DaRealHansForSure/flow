@@ -8,6 +8,8 @@ import type {
   EnvironmentId,
 } from "@t3tools/contracts";
 import {
+  ArchiveIcon,
+  ArchiveRestoreIcon,
   BookOpenIcon,
   CheckIcon,
   CopyIcon,
@@ -30,6 +32,9 @@ import {
 } from "../ui/dialog";
 
 function documentLifecycle(document: BrainDocumentSummary): string {
+  if (document.status === "superseded") {
+    return "Retired · hidden from agents";
+  }
   if (document.status === "resolved") return "Resolved · lesson retained";
   if (document.lifecycle === "temporal") return "Time-sensitive context";
   if (document.lifecycle === "issue") return "Open issue";
@@ -75,6 +80,7 @@ function BrainDocumentDialogContent({
   );
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [changingStatus, setChangingStatus] = useState(false);
   const id = document?.id,
     revision = document?.revision;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Fetches the opened document's body from the Brain service, dropping stale replies.
@@ -113,6 +119,26 @@ function BrainDocumentDialogContent({
       setError(
         "Clipboard access is unavailable. You can ask your agent to use this skill by name.",
       );
+    }
+  }
+  // Retiring hides the document from agents and keeps it; the library lists it for restoring.
+  async function setRetired(operation: "retire" | "restore") {
+    if (!id) {
+      return;
+    }
+    setChangingStatus(true);
+    setError("");
+    const result = await execute({
+      environmentId,
+      input: { action: "updateDocument", workspaceId, documentId: id, operation },
+    });
+    setChangingStatus(false);
+    if (result._tag === "Failure") {
+      setError("Could not reach this brain. Retry after reconnecting.");
+    } else if (result.value.error) {
+      setError(result.value.error);
+    } else {
+      onClose();
     }
   }
   function download() {
@@ -209,6 +235,28 @@ function BrainDocumentDialogContent({
                     <DownloadIcon className="size-3.5" />
                     {skill ? "Download SKILL.md" : "Download"}
                   </Button>
+                  {(loaded.kind === "doc" || loaded.kind === "skill") &&
+                    (loaded.status === "superseded" ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={changingStatus}
+                        onClick={() => void setRetired("restore")}
+                      >
+                        <ArchiveRestoreIcon className="size-3.5" />
+                        Restore
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost-destructive"
+                        size="sm"
+                        disabled={changingStatus}
+                        onClick={() => void setRetired("retire")}
+                      >
+                        <ArchiveIcon className="size-3.5" />
+                        Retire
+                      </Button>
+                    ))}
                 </div>
               </div>
               <ChatMarkdown
@@ -241,9 +289,11 @@ function BrainDocumentDialogContent({
 }
 
 const EMPTY_LEGACY_MEMORIES: BrainKnowledge["memories"] = [];
+const NO_RETIRED_DOCUMENTS: readonly BrainDocumentSummary[] = [];
 
 export function BrainDocumentLibrary({
   documents,
+  retired = NO_RETIRED_DOCUMENTS,
   legacyMemories = EMPTY_LEGACY_MEMORIES,
   environmentId,
   workspaceId,
@@ -252,6 +302,8 @@ export function BrainDocumentLibrary({
   chatSwitches,
 }: {
   documents: readonly BrainDocumentSummary[];
+  /** Fork: retired documents, listed after the active ones so they can be restored. */
+  retired?: readonly BrainDocumentSummary[];
   legacyMemories?: BrainKnowledge["memories"];
   environmentId: EnvironmentId;
   workspaceId: string;
@@ -311,7 +363,8 @@ export function BrainDocumentLibrary({
       ).map((kind) => {
         const all = documents.filter((doc) => doc.kind === kind);
         const old = kind === "memory" ? legacyMemories : [];
-        const isEmpty = !all.length && !old.length;
+        const retiredOfKind = retired.filter((doc) => doc.kind === kind);
+        const isEmpty = !all.length && !old.length && !retiredOfKind.length;
         if (isEmpty && !chatSwitches)
           return selectedKind ? (
             <p
@@ -325,7 +378,9 @@ export function BrainDocumentLibrary({
                   : "No memories yet. Decisions, lessons, and useful context will appear as you work in connected chats."}
             </p>
           ) : null;
-        const visible = all.filter((doc) => matches(`${doc.name} ${doc.description}`));
+        const visible = [...all, ...retiredOfKind].filter((doc) =>
+          matches(`${doc.name} ${doc.description}`),
+        );
         const oldVisible = old.filter((doc) => matches(`${doc.title} ${doc.body}`));
         const label = kind === "doc" ? "Auto-Docs" : kind === "skill" ? "Auto-Skills" : "Memories";
         return (

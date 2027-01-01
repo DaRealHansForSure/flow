@@ -26,6 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change needs a reason, which is kept with the document. Retired documents leave search and the
   agent's overview but are not deleted. Local Brains only; conversation notes and the code graph
   are not editable this way.
+- **Retire and restore on the Brain page.** An opened Auto-Doc or Auto-Skill has Retire; retired
+  ones stay listed after the active ones, marked as hidden from agents, with Restore.
 - **Rename and delete Brains.** Edit renames a local Brain and deletes it with its graph,
   docs, skills and notes after you type its name. Projects and chats that used it stay, without a
   Brain. `flow brains rename` and `flow brains delete` do the same from the command line.

@@ -15,9 +15,11 @@ Auto-Docs and Auto-Skills are written by the notes agent, and it can get things 
 - **Ask your agent.** In a chat connected to the Brain, say what is wrong ("that release doc is
   outdated, retire it" or "fix the port number in the setup doc"). The agent changes the document
   and records why.
+- **On the Brain page.** Open the document and choose **Retire**.
 
 Retiring hides a document from agents: it no longer appears in their searches or overview. It is
-not deleted. Ask an agent to list and restore retired documents to bring one back.
+not deleted. Retired documents stay listed on the Brain page after the active ones; open one and
+choose **Restore** to bring it back, or ask an agent to list and restore retired documents.
 
 This works for Brains on this computer. Conversation notes cannot be edited: tell the agent what
 to remember instead, and the notes follow. A chat without a project can only read its Brain.
