@@ -1,15 +1,15 @@
 # Worklog
 
-Updated: 2027-01-01 18:30
+Updated: 2027-01-01 19:00
 
 ## Current focus
 
-- **Topic:** T3 Code sync after two months of drift, stepwise through T3's releases
-- **Goal:** `develop` on a current T3 Code base without losing the fork's Brain and phone work
-- **Branch:** `sync/upstream-2027-01-01` (v0.1.6 and v0.1.7 merged, not yet in `develop`); nothing pushed
-- **Last step done:** v0.1.7 merged (5522eddeba): repo-wide typecheck and lint clean, test lanes run
-- **Next step:** owner decides how to go on. From here to `t3/main`: 477 conflicting files, 1047 conflict spots in one merge; v0.1.8 alone has 97 files. Release commits are kept as `refs/t3-releases/v0.1.6` to `v0.1.18`
-- **Open questions / blockers:** Kiro model switch replay hangs and one AgentSessionScanner test fails on the sync branch (T3's code unchanged, cause unknown); `UsageService.test.ts` has a test that fails by date; managed policy limits are not shown in the fork's composer chip and project default permissions; fork PR #3 still open on GitHub with base `main`; SSH to `origin` needs `ssh-add ~/.ssh/darealhansforsure_ed25519`; `origin/feat/windows-desktop` unmerged
+- **Topic:** T3 Code sync stopped at v0.1.7
+- **Goal:** keep `develop` working on the v0.1.7 base; take later T3 fixes one at a time
+- **Branch:** develop (54898c2f98), ahead of `origin/develop`, nothing pushed
+- **Last step done:** sync branch with T3 Code v0.1.6 and v0.1.7 merged into `develop`
+- **Next step:** fix or explain the two failing tests that came with the sync (Kiro model switch replay hangs; one AgentSessionScanner test), then push on the owner's word
+- **Open questions / blockers:** owner decided on 2027-01-01 to stop whole-release T3 syncs because T3 drifts from the fork (from v0.1.7 to `t3/main`: 477 conflicting files); the "Syncing with upstream" section in `CLAUDE.md` still describes the old routine; managed policy limits are not shown in the fork's composer chip and project default permissions; `UsageService.test.ts` has a test that fails by date; fork PR #3 still open on GitHub with base `main`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
 
