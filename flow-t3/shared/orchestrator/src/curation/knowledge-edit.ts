@@ -68,8 +68,8 @@ export function listRetiredKnowledge(store: CurationStore) {
 }
 
 /**
- * Applies one edit, retirement or restoration. Throws KnowledgeUpdateError for a request
- * the caller can correct; nothing is recorded in the conversation until the request is valid.
+ * Applies one edit, retirement or restoration. Throws for a request the caller can correct;
+ * a refused request leaves nothing behind, neither in the document nor in the conversation.
  */
 export function updateKnowledge(
   store: CurationStore,
@@ -102,20 +102,26 @@ export function updateKnowledge(
     );
   }
 
-  const change = changeFor(input, previous);
-  const checkpoint = recordUpdate({
-    sessionUpdate: KNOWLEDGE_UPDATE_EVENT,
-    action: input.action,
-    id: previous.id,
-    name: previous.name,
-    reason,
-  });
-  return store.save(checkpoint, {
-    ...change,
-    id: previous.id,
-    kind: previous.kind,
-    expectedRevision: previous.revision,
-    evidence: [checkpoint.through],
+  const change = changeFor(store, input, previous);
+  const action = input.action;
+  // The store can still refuse the save (unchanged text, a passage that does not match once).
+  // The conversation row must not outlive such a refusal: the curator would read a change
+  // that never happened.
+  return store.atomically(() => {
+    const checkpoint = recordUpdate({
+      sessionUpdate: KNOWLEDGE_UPDATE_EVENT,
+      action,
+      id: previous.id,
+      name: previous.name,
+      reason,
+    });
+    return store.save(checkpoint, {
+      ...change,
+      id: previous.id,
+      kind: previous.kind,
+      expectedRevision: previous.revision,
+      evidence: [checkpoint.through],
+    });
   });
 }
 
@@ -170,20 +176,36 @@ function refusalForKind(kind: BrainDocument["kind"]): string {
 }
 
 /** The fields one action may change; everything else keeps its stored value. */
-function changeFor(input: KnowledgeUpdate, previous: BrainDocument): Partial<SaveDocument> {
+function changeFor(
+  store: CurationStore,
+  input: KnowledgeUpdate,
+  previous: BrainDocument,
+): Partial<SaveDocument> {
   if (input.action === "edit") {
     return editedFields(input);
   }
-  const requested: DocumentStatus = input.action === "retire" ? "superseded" : "active";
-  if (previous.status === requested) {
-    throw new KnowledgeUpdateError(
-      requested === "superseded" ? "This document is already retired." : "This document is not retired.",
-    );
+  const isRetired = previous.status === "superseded";
+  if (input.action === "retire") {
+    if (isRetired) {
+      throw new KnowledgeUpdateError("This document is already retired.");
+    }
+    return { status: "superseded" };
   }
-  if (input.action === "restore" && previous.status !== "superseded") {
-    throw new KnowledgeUpdateError("Only a retired document can be restored.");
+  if (!isRetired) {
+    throw new KnowledgeUpdateError("This document is not retired.");
   }
-  return { status: requested };
+  return { status: statusBeforeRetirement(store, previous) };
+}
+
+/** A restored document is active or resolved again, whichever it was when it was retired. */
+function statusBeforeRetirement(store: CurationStore, retired: BrainDocument): DocumentStatus {
+  for (let revision = retired.revision - 1; revision > 0; revision--) {
+    const earlier = store.revision(retired.id, revision);
+    if (earlier && earlier.status !== "superseded") {
+      return earlier.status;
+    }
+  }
+  return "active";
 }
 
 function editedFields(input: KnowledgeUpdate): Partial<SaveDocument> {

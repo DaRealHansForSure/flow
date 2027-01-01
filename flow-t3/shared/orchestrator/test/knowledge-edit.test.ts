@@ -14,6 +14,8 @@ const CHAT = "chat";
 
 function brain() {
   const db = new Database(":memory:");
+  const capturedRows = () =>
+    (db.prepare("SELECT count(*) AS rows FROM t3_capture").get() as { rows: number }).rows;
   db.exec(
     "CREATE TABLE t3_capture(seq INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT, data TEXT, ts INTEGER); INSERT INTO t3_capture(session, ts) VALUES ('chat', 1000)",
   );
@@ -38,7 +40,7 @@ function brain() {
       evidence: [1],
     },
   );
-  return { store, records, recordUpdate, doc };
+  return { store, records, recordUpdate, doc, capturedRows };
 }
 
 NodeTest.test("an agent retires a document, finds it again and restores it", () => {
@@ -73,7 +75,7 @@ NodeTest.test("an agent retires a document, finds it again and restores it", () 
 });
 
 NodeTest.test("an edit replaces one passage and refuses a stale revision", () => {
-  const { store, recordUpdate, doc } = brain();
+  const { store, recordUpdate, doc, capturedRows } = brain();
   const edited = updateKnowledge(
     store,
     {
@@ -99,6 +101,41 @@ NodeTest.test("an edit replaces one passage and refuses a stale revision", () =>
       ),
     /Document changed/,
   );
+  // The store refuses this one after the conversation row was written; the row is rolled back.
+  const rowsBefore = capturedRows();
+  NodeAssert.throws(
+    () =>
+      updateKnowledge(
+        store,
+        {
+          action: "edit",
+          id: doc.id,
+          reason: "No such passage.",
+          expectedRevision: edited.revision,
+          replaceFrom: "a passage the document does not contain",
+          replaceTo: "anything",
+        },
+        recordUpdate,
+      ),
+    /Replacement must match exactly once/,
+  );
+  NodeAssert.equal(capturedRows(), rowsBefore);
+});
+
+NodeTest.test("a restored document is resolved again when it was resolved before", () => {
+  const { store, recordUpdate, doc } = brain();
+  const resolved = store.save(
+    { sessionId: CHAT, repo: "flow", after: 0, through: 1 },
+    { id: doc.id, kind: "doc", expectedRevision: doc.revision, status: "resolved", evidence: [1] },
+  );
+  NodeAssert.equal(resolved.status, "resolved");
+  updateKnowledge(store, { action: "retire", id: doc.id, reason: "Outdated." }, recordUpdate);
+  const restored = updateKnowledge(
+    store,
+    { action: "restore", id: doc.id, reason: "Still needed." },
+    recordUpdate,
+  );
+  NodeAssert.equal(restored.status, "resolved");
 });
 
 NodeTest.test("a refused request leaves no row in the conversation", () => {
