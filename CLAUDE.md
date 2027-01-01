@@ -166,6 +166,10 @@ What the last sync taught:
 - `agentContextBudget.json` holds measured sizes. After a merge, set it to what
   `AgentContextBudget.test.ts` reports.
 - Take T3's `pnpm-lock.yaml` and run `vp i`; it adds the fork's own dependencies back.
+- T3's merge overwrites `version` in the four release package files with its own number. Set
+  it back to the fork's last release with `node scripts/update-release-package-versions.ts <X.Y.Z>`,
+  and check `third-party-licenses.config.json` when the lockfile moved a dependency: its
+  overrides are pinned to exact versions and the desktop build stops on a mismatch.
 
 `rerere` records how each conflict was resolved and replays it the next time, so resolve
 carefully once. Check the distance with `git rev-list --count develop..upstream/release` and
