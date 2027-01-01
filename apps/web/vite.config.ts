@@ -32,6 +32,9 @@ Object.assign(process.env, repoEnv);
 // Signal single-origin dev explicitly; loadRepoEnv can restore deleted URL keys from .env.
 const isSingleOriginDev = process.env.T3CODE_SINGLE_ORIGIN_DEV === "1";
 
+// Fork: a Chromium already on this machine for the browser tests, where Playwright has no
+// download for the system (a newer Ubuntu) or a second copy is not wanted.
+const browserTestChromiumPath = process.env.FLOW_BROWSER_TEST_CHROMIUM?.trim();
 const port = Number(process.env.PORT ?? 5733);
 const explicitHost = process.env.HOST?.trim();
 const host = explicitHost || "localhost";
@@ -136,7 +139,11 @@ const browserTestProject = {
     browser: {
       enabled: true,
       headless: true,
-      provider: playwright(),
+      provider: playwright(
+        browserTestChromiumPath
+          ? { launchOptions: { executablePath: browserTestChromiumPath } }
+          : {},
+      ),
       instances: [{ browser: "chromium" }],
       screenshotFailures: false,
       commands: {
