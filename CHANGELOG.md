@@ -32,6 +32,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   docs, skills and notes after you type its name. Projects and chats that used it stay, without a
   Brain. `flow brains rename` and `flow brains delete` do the same from the command line.
 
+### Changed
+
+- Synced with T3 Code v0.1.7 (766 commits since the last sync): side chats beside a thread,
+  pinned and archived projects, one control for the model and its effort, and managed policy,
+  which lets an administrator limit a machine's Flow. Permissions moved from the effort menu
+  into the model control; Plan stays a permission mode.
+
 ### Fixed
 
 - **Drag with project folders on.** Chats outside a group, such as pinned ones, can be dragged again

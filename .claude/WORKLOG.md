@@ -1,18 +1,19 @@
 # Worklog
 
-Updated: 2027-01-01 16:30
+Updated: 2027-01-01 18:30
 
 ## Current focus
 
-- **Topic:** T3 Code sync after two months of drift
+- **Topic:** T3 Code sync after two months of drift, stepwise through T3's releases
 - **Goal:** `develop` on a current T3 Code base without losing the fork's Brain and phone work
-- **Branch:** develop, ahead of `origin/develop`, nothing pushed
-- **Last step done:** `update_knowledge` reviewed, fixed and tested (orchestrator, gateway, server Brain, work log and web Brain suites pass); `flowApplyBrowserUpdate` guarded on the client
-- **Next step:** owner decides how to sync: one merge of `t3/main` (trial: 16939 commits behind, 509 conflicting files), or stepwise through the T3 release tags from v0.1.6 on
-- **Open questions / blockers:** `update_knowledge` and Retire/Restore not yet tried in the Dev Flow; nothing stops the notes agent from re-activating a retired document; no eval covers Brain tools; fork PR #3 still open on GitHub with base `main`; `origin/feat/windows-desktop` unmerged; SSH to `origin` fails with `Host key verification failed`; web browser tests on Ubuntu 26.04 need `FLOW_BROWSER_TEST_CHROMIUM`
+- **Branch:** `sync/upstream-2027-01-01` (v0.1.6 and v0.1.7 merged, not yet in `develop`); nothing pushed
+- **Last step done:** v0.1.7 merged (5522eddeba): repo-wide typecheck and lint clean, test lanes run
+- **Next step:** owner decides how to go on. From here to `t3/main`: 477 conflicting files, 1047 conflict spots in one merge; v0.1.8 alone has 97 files. Release commits are kept as `refs/t3-releases/v0.1.6` to `v0.1.18`
+- **Open questions / blockers:** Kiro model switch replay hangs and one AgentSessionScanner test fails on the sync branch (T3's code unchanged, cause unknown); `UsageService.test.ts` has a test that fails by date; managed policy limits are not shown in the fork's composer chip and project default permissions; fork PR #3 still open on GitHub with base `main`; SSH to `origin` needs `ssh-add ~/.ssh/darealhansforsure_ed25519`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
 
+- 2027-01-01 - T3 Code v0.1.6 and v0.1.7 merged on the sync branch (fda0b94b85, 5522eddeba); repo-wide typecheck fixed (f9799753f7); /clear compiles under React Compiler (b5819092dc)
 - 2027-01-01 - `update_knowledge` tool and Retire/Restore on the Brain page (9037b01c1), merged into develop
 - 2027-01-01 - Review fixes for `update_knowledge` (823d8426b7, 8af79bfc9a, e4328cea5d), browser tests on an existing Chromium (8519235047), client guard for Flow updates
 - 2027-01-01 - Fork PR #3 merged: manage Brains in the app, chat groups, /clear (e3a8602ab)

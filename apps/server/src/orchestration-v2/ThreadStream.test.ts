@@ -1,8 +1,13 @@
 import {
+  ContextHandoffId,
+  ContextTransferId,
   EventId,
   OrchestrationV2ThreadStreamItem,
+  ProviderThreadId,
+  RunId,
   ThreadId,
   TurnItemId,
+  type OrchestrationV2ContextHandoff,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
@@ -150,11 +155,33 @@ describe("decideThreadResume", () => {
   });
 
   it("builds socket fallback snapshots with a bounded timeline and history cursor", () => {
+    // A delivered side chat digest stays "ready", which bounded snapshots keep.
+    const sideChatHandoff = {
+      id: ContextHandoffId.make("side-chat-handoff"),
+      transferId: ContextTransferId.make("side-chat-transfer"),
+      threadId: THREAD_ID,
+      targetRunId: RunId.make("side-chat-run"),
+      fromProviderThreadIds: [],
+      toProviderThreadId: ProviderThreadId.make("side-chat-provider-thread"),
+      coveredRunOrdinals: { from: 1, to: 1 },
+      strategy: "manual_context",
+      status: "ready",
+      summaryMessageId: null,
+      summaryText: "x".repeat(8_000),
+      delivery: { nativeThreadId: "native", status: "inline", itemIds: [] },
+      createdByProviderInstanceId: null,
+      createdAt: NOW,
+      updatedAt: NOW,
+    } satisfies OrchestrationV2ContextHandoff;
     const snapshot = buildBoundedThreadStreamSnapshot({
       snapshotSequence: 44,
-      projection: timelineProjection(THREAD_HISTORY_PAGE_POLICY.maxItems + 5),
+      projection: {
+        ...timelineProjection(THREAD_HISTORY_PAGE_POLICY.maxItems + 5),
+        contextHandoffs: [sideChatHandoff],
+      },
     });
 
+    expect(snapshot.projection.contextHandoffs.map((handoff) => handoff.summaryText)).toEqual([""]);
     expect(snapshot.kind).toBe("snapshot");
     expect(snapshot.snapshotSequence).toBe(44);
     expect(snapshot.projection.visibleTurnItems).toHaveLength(THREAD_HISTORY_PAGE_POLICY.maxItems);
