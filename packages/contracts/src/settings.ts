@@ -363,6 +363,16 @@ export type ModelPreferences = {
   readonly providerModelPreferences: typeof ProviderModelPreferences.Type;
 };
 
+/** Fork: a named sidebar section the user fills with chats, in their own order. */
+export const SidebarChatGroup = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  name: TrimmedNonEmptyString,
+  collapsed: Schema.Boolean,
+  /** Scoped thread keys (environment and thread); a chat missing here may be offline. */
+  threadKeys: Schema.Array(Schema.String),
+});
+export type SidebarChatGroup = typeof SidebarChatGroup.Type;
+
 export const ClientSettingsSchema = Schema.Struct({
   notificationMode: NotificationMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("off" as const)),
@@ -511,6 +521,10 @@ export const ClientSettingsSchema = Schema.Struct({
   // the boring sidebar; the boring sidebar toggle clears it.
   legacySidebarEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   sidebarWorkingShelfEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  // Fork: chat groups from before they moved to the host; migrated there, then emptied.
+  sidebarChatGroups: Schema.Array(SidebarChatGroup).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
   sidebarProjectGroupingMode: SidebarProjectGroupingMode.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_SIDEBAR_PROJECT_GROUPING_MODE)),
   ),
@@ -1307,6 +1321,8 @@ export const ServerSettings = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
   sidebarAutoSettleOnMerge: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  // Fork setting: the sidebar's chat groups, kept on the host so every browser of it shows them.
+  chatGroups: Schema.Array(SidebarChatGroup).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   // Fork setting: off turns every pull/merge request feature off, on the server
   // (background lookups, PR-based settling, PR requests) and in every client.
   pullRequestsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
@@ -1669,6 +1685,7 @@ export const ServerSettingsPatch = Schema.Struct({
   idleCompaction: Schema.optionalKey(IdleCompactionMode),
   sidebarAutoSettleKeepPullRequests: Schema.optionalKey(Schema.Boolean),
   sidebarAutoSettleOnMerge: Schema.optionalKey(Schema.Boolean),
+  chatGroups: Schema.optionalKey(Schema.Array(SidebarChatGroup)),
   pullRequestsEnabled: Schema.optionalKey(Schema.Boolean),
   brainNotesAgent: Schema.optionalKey(Schema.Boolean),
   brainAutoDocs: Schema.optionalKey(Schema.Boolean),
@@ -1844,6 +1861,7 @@ export const ClientSettingsPatch = Schema.Struct({
   threadDetailsItems: Schema.optionalKey(Schema.Record(Schema.String, Schema.Boolean)),
   legacySidebarEnabled: Schema.optionalKey(Schema.Boolean),
   sidebarWorkingShelfEnabled: Schema.optionalKey(Schema.Boolean),
+  sidebarChatGroups: Schema.optionalKey(Schema.Array(SidebarChatGroup)),
   sidebarProjectGroupingMode: Schema.optionalKey(SidebarProjectGroupingMode),
   sidebarProjectGroupingOverrides: Schema.optionalKey(
     Schema.Record(TrimmedNonEmptyString, SidebarProjectGroupingMode),

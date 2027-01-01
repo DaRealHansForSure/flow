@@ -8,6 +8,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Group chats by topic.** Right-click a chat and choose Group to collect chats under a name of your
+  own. Groups sit above the other chats and keep the order you drag them into; drag a group by its
+  name to reorder the groups. Groups are saved on the server, so every browser and device connected
+  to it shows the same ones.
+- **/clear empties a chat.** It deletes the messages and the agent's memory of them and leaves an
+  empty chat with the same name, model and folder in the same place in the sidebar, after the same
+  confirmation as deleting.
+- **Edit a Brain from its page.** The Brain page switches the computer and the Brain side by side, and
+  Edit next to them changes the Brain on screen. It replaces the settings gear.
+- **Brain icons.** Edit has the project icon picker for a Brain: icons with a color, emoji or
+  letters. A project's Brain setting links there with Edit brain.
+- **Rename and delete Brains.** Edit renames a local Brain and deletes it with its graph,
+  docs, skills and notes after you type its name. Projects and chats that used it stay, without a
+  Brain. `flow brains rename` and `flow brains delete` do the same from the command line.
+
+### Fixed
+
+- **Drag with project folders on.** Chats outside a group, such as pinned ones, can be dragged again
+  in the boring sidebar, to reorder them or drop them into a group. Only chats inside a project folder
+  stay in place.
+- **Enter confirms.** Confirmation dialogs (such as /clear and deleting a chat) focus their
+  confirm button, so Enter accepts them like a system dialog. Escape still cancels.
+
 ## [0.2.4] - 2026-11-11
 
 ### Added
