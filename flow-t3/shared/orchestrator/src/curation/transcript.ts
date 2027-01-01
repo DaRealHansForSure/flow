@@ -1,3 +1,4 @@
+import { KNOWLEDGE_UPDATE_EVENT } from "./knowledge-edit.js";
 import type { CaptureRow, TranscriptEvent } from "./types.js";
 
 export const TRANSCRIPT_TARGET_CHARS = 120_000;
@@ -145,6 +146,9 @@ export function normalizeTranscript(rows: CaptureRow[]): TranscriptEvent[] {
     } else if (data.sessionUpdate === "remember") {
       kind = "nomination";
       text = `The main agent nominated this for memory. Check it against the original conversation:\n${string(data.text)}`;
+    } else if (data.sessionUpdate === KNOWLEDGE_UPDATE_EVENT) {
+      kind = "nomination";
+      text = `The main agent chose to ${string(data.action)} the document ${JSON.stringify(string(data.name))} [${string(data.id)}]. Keep that change unless the conversation contradicts it. Reason given: ${string(data.reason)}`;
     } else if (data.sessionUpdate === "turn_completed") {
       kind = "boundary";
       const error = data.errorMessage ?? data.error;

@@ -1,4 +1,9 @@
-import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts";
+import {
+  managedRuntimeModeDenial,
+  type ManagedPolicySummary,
+  type ProviderInteractionMode,
+  type RuntimeMode,
+} from "@t3tools/contracts";
 import {
   type LucideIcon,
   LockIcon,
@@ -45,6 +50,8 @@ export type PermissionModeOption = {
   label: string;
   description: string;
   icon: LucideIcon;
+  /** Set when a managed policy forbids this mode; shown in place of the description. */
+  disabledReason?: string;
 };
 
 export const planPermissionModeOption: PermissionModeOption = {
@@ -76,4 +83,15 @@ export function resolveCompatibleRuntimeMode(
       ? runtimeModeOptions.filter((mode) => supportedRuntimeModes.includes(mode))
       : runtimeModeOptions;
   return { modes, mode: modes.includes(runtimeMode) ? runtimeMode : (modes[0] ?? runtimeMode) };
+}
+
+export function resolveRuntimeModeOptions(
+  modes: ReadonlyArray<RuntimeMode>,
+  managedPolicy: ManagedPolicySummary | undefined,
+) {
+  return modes.map((mode) => {
+    const option = { mode, ...runtimeModeConfig[mode] };
+    const disabledReason = managedRuntimeModeDenial(managedPolicy, mode);
+    return disabledReason === undefined ? option : { ...option, disabledReason };
+  });
 }

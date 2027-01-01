@@ -8,6 +8,47 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.5] - 2027-01-01
+
+### Added
+
+- **Group chats by topic.** Right-click a chat and choose Group to collect chats under a name of your
+  own. Groups sit above the other chats and keep the order you drag them into; drag a group by its
+  name to reorder the groups. Groups are saved on the server, so every browser and device connected
+  to it shows the same ones.
+- **/clear empties a chat.** It deletes the messages and the agent's memory of them and leaves an
+  empty chat with the same name, model and folder in the same place in the sidebar, after the same
+  confirmation as deleting.
+- **Edit a Brain from its page.** The Brain page switches the computer and the Brain side by side, and
+  Edit next to them changes the Brain on screen. It replaces the settings gear.
+- **Brain icons.** Edit has the project icon picker for a Brain: icons with a color, emoji or
+  letters. A project's Brain setting links there with Edit brain.
+- **Agents can correct the Brain.** The new `update_knowledge` tool lets a coding agent edit an
+  Auto-Doc or Auto-Skill, retire one that is wrong or outdated, and restore a retired one. Each
+  change needs a reason, which is kept with the document. Retired documents leave search and the
+  agent's overview but are not deleted. Local Brains only; conversation notes and the code graph
+  are not editable this way.
+- **Retire and restore on the Brain page.** An opened Auto-Doc or Auto-Skill has Retire; retired
+  ones stay listed after the active ones, marked as hidden from agents, with Restore.
+- **Rename and delete Brains.** Edit renames a local Brain and deletes it with its graph,
+  docs, skills and notes after you type its name. Projects and chats that used it stay, without a
+  Brain. `flow brains rename` and `flow brains delete` do the same from the command line.
+
+### Changed
+
+- Synced with T3 Code v0.1.7 (766 commits since the last sync): side chats beside a thread,
+  pinned and archived projects, one control for the model and its effort, and managed policy,
+  which lets an administrator limit a machine's Flow. Permissions moved from the effort menu
+  into the model control; Plan stays a permission mode.
+
+### Fixed
+
+- **Drag with project folders on.** Chats outside a group, such as pinned ones, can be dragged again
+  in the boring sidebar, to reorder them or drop them into a group. Only chats inside a project folder
+  stay in place.
+- **Enter confirms.** Confirmation dialogs (such as /clear and deleting a chat) focus their
+  confirm button, so Enter accepts them like a system dialog. Escape still cancels.
+
 ## [0.2.4] - 2026-11-11
 
 ### Added

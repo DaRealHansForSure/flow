@@ -78,6 +78,10 @@ jobs:
           cache: true
           run-install: false
 
+      # A T3 Code merge overwrites the package versions with T3's own number.
+      - name: Package versions carry the fork's version
+        run: node scripts/fork/check-fork-version.mjs
+
       - name: Install dependencies
         run: vp install
 

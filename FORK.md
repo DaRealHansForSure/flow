@@ -35,6 +35,12 @@ every change.
   status with an explanation, last index, chats, last activity). The connected sources dialogs can
   be searched, the knowledge graph has a Fit button, and source cards that do not exist yet are
   hidden. The chat's Brain tab remembers which sections you opened.
+- **The Brain can be corrected.** A coding agent can edit an Auto-Doc or Auto-Skill, retire one
+  that is wrong or outdated and restore it later, with a reason that is kept with the document
+  (the `update_knowledge` tool). The Brain page has Retire and Restore on every document. A
+  retired document is hidden from agents, not deleted.
+- **Brains have a name, an icon and an end.** Edit on the Brain page renames a local Brain, gives
+  it an icon and deletes it with its graph, docs, skills and notes.
 - **The Brain works with T3 Code's new chat engine.** After the sync with T3 Code v0.1.5, the
   Brain briefs and records chats through the new engine, so orientation and note taking keep
   working on the current T3 Code.
@@ -191,8 +197,9 @@ every change.
 - **Everything else from upstream is kept**: the providers (Codex, Claude Code, Cursor, Grok
   Build, OpenCode, Antigravity and the rest), remote access, the mobile app, the Brain page with
   its Knowledge Graph, Auto-Docs and Auto-Skills, and Cloud Brains.
-- **Upstream keeps flowing in.** Each sync brings in new Flow and T3 Code features; the fork's
-  own changes are kept small and mostly in separate files so syncing stays cheap.
+- **Flow upstream keeps flowing in; T3 Code stays at v0.1.7.** T3 Code keeps rewriting the parts
+  this fork changed, so its releases are no longer merged whole. Single T3 Code fixes are taken
+  when one is wanted.
 
 ## In progress
 

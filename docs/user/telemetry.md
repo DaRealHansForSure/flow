@@ -15,7 +15,7 @@ a tracing endpoint. A server that the `flow` command or the Flow service starts 
 this variable, so both stay off there.
 
 Events do not include prompts, responses, file contents, authentication tokens, conversation IDs,
-raw provider events, or child-agent output. Child-agent token use is excluded from the totals.
+raw provider events, or child-agent output.
 
 Relay tracing stays off when `T3CODE_OTEL_SDK_DISABLED` or `OTEL_SDK_DISABLED` turns
 OpenTelemetry export off. The web app in a browser, including one the `t3` CLI opens, does not
