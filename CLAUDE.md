@@ -211,6 +211,11 @@ app's update feed is the repository its release workflow runs in.
   version, so that service release must exist.
 - Before releasing, rename `[Unreleased]` in `CHANGELOG.md` to `[X.Y.Z] - <date>`: that section
   becomes the release text. Without one the page only points at the CHANGELOG.
+- In the same commit, run `node scripts/update-release-package-versions.ts X.Y.Z`. The release
+  workflows stamp the version into their builds anyway, but the repository should say the fork's
+  version too, so a local build is not named after T3 Code's. Flow CI fails while the package
+  versions differ from the newest released heading in `CHANGELOG.md`
+  (`scripts/fork/check-fork-version.mjs`).
 - Below that text every release page links to the install guide (`docs/user/install.md`).
 - Every push to `release` starts a service release of the next patch version on its own. When
   the push is only the base for a "Flow release" run, put `[skip ci]` in its merge commit.
