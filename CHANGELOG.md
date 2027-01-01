@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.5] - 2027-01-01
+
 ### Added
 
 - **Group chats by topic.** Right-click a chat and choose Group to collect chats under a name of your
