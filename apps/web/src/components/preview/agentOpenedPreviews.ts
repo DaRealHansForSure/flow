@@ -48,7 +48,7 @@ export function revealServerTabs(
       (surface) => surface.kind === "preview" && surface.resourceId === session.tabId,
     );
     if (surface && force) {
-      useRightPanelStore.getState().activateSurface(threadRef, surface.id);
+      useRightPanelStore.getState().revealSurface(threadRef, surface.id);
     } else if (!surface && panel?.browserDocked) {
       // Flow: the user keeps this chat's browsers in the panel; a closed panel shows a dot.
       useRightPanelStore.getState().dockRevealedBrowser(threadRef, session.tabId);

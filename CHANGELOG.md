@@ -34,9 +34,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Synced with T3 Code v0.1.6 (107 commits): side chats beside a thread, pinned and archived
-  projects, and one control for the model and its effort. Permissions moved from the effort menu
-  into that control; Plan stays a permission mode.
+- Synced with T3 Code v0.1.7 (766 commits since the last sync): side chats beside a thread,
+  pinned and archived projects, one control for the model and its effort, and managed policy,
+  which lets an administrator limit a machine's Flow. Permissions moved from the effort menu
+  into the model control; Plan stays a permission mode.
 
 ### Fixed
 

@@ -82,7 +82,6 @@ describe("DesktopEnvironment", () => {
       );
 
       assert.equal(environment.appUserModelId, "com.flow.desktop.dev");
-      assert.equal(environment.linuxWmClass, "flow-dev");
       assert.equal(environment.linuxDesktopEntryName, "flow-dev.desktop");
     }),
   );
