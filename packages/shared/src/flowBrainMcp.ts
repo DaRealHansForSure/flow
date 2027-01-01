@@ -13,6 +13,7 @@ const FLOW_BRAIN_MCP_TOOLS = new Set([
   "search_knowledge",
   "source_read",
   "source_search",
+  "update_knowledge",
 ]);
 
 interface McpToolIdentity {

@@ -1,4 +1,5 @@
 import type { ServerConfig, ServerConfigStreamEvent } from "@t3tools/contracts";
+import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
 
 import {
@@ -53,6 +54,8 @@ export function reuseUnchanged<T>(previous: unknown, next: T): T {
     });
     return (same ? previous : merged) as T;
   }
+  // Decoded settings carry Durations, which are fresh instances on every push.
+  if (Equal.isEqual(next)) return (Equal.equals(previous, next) ? previous : next) as T;
   if (Object.getPrototypeOf(next) !== Object.prototype) return next;
   const before = previous as Record<string, unknown>;
   const after = next as Record<string, unknown>;
@@ -138,14 +141,16 @@ function applyServerConfigEvent(
       }));
     case "settingsUpdated":
       return Option.map(current, (projection) => {
+        const settings = reuseUnchanged(projection.config.settings, event.payload.settings);
+        // Unchanged settings cannot change the fold, so the config keeps its identity.
+        if (settings === projection.config.settings) {
+          return { ...projection, latestEvent: event, source: "live" as const };
+        }
         const advertisedPullRequests =
           projection.advertisedPullRequests ??
           readAdvertisedPullRequestCapabilities(projection.config);
         const config = applyPullRequestsSetting(
-          {
-            ...projection.config,
-            settings: reuseUnchanged(projection.config.settings, event.payload.settings),
-          },
+          { ...projection.config, settings },
           advertisedPullRequests,
         );
         return {

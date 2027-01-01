@@ -133,26 +133,47 @@ to run inside the service.
 
 ## Syncing with upstream
 
-Sync every week or two. Seven weeks of drift once gave 227 conflicting files.
+The fork stays on T3 Code v0.1.7 (merged on 2027-01-01). T3 Code is no longer merged release
+by release: it keeps rewriting the parts this fork changed (composer controls, sidebar,
+settings, the agents panel), so every sync conflicts in the same files again. After v0.1.6 and
+v0.1.7 were merged, `t3/main` still conflicted in 477 files, against 509 before.
 
-1. `git fetch upstream t3`
+- **T3 Code:** take single fixes with `git cherry-pick -x <commit>` on a topic branch, when one is
+  wanted. Do not merge `t3/main` or a T3 release unless the owner asks for it.
+- **Flow upstream:** merge `upstream/release` when it has something new. It merges T3 Code
+  itself, so look at what a merge would bring first: `git log --oneline develop..upstream/release`.
+
+To merge Flow upstream, or T3 Code when the owner asks:
+
+1. `git fetch --multiple upstream t3`
 2. `git switch -c sync/upstream-<date> develop`
-3. `git merge --no-ff upstream/release`, then `git merge --no-ff t3/main` to take T3
-   Code directly. Flow upstream merges T3 itself, but often lags behind it.
+3. `git merge --no-ff upstream/release`. For a T3 release, fetch its commit without keeping the
+   tag and merge that: `git fetch t3 refs/tags/v0.1.8` then `git merge --no-ff FETCH_HEAD`.
 4. Fix the conflicts, then run `scripts/fork/prune-upstream-workflows.sh` before committing
    each merge. The fork keeps only its `flow-*.yml` workflows: T3's run on Blacksmith runners
    this repository does not have and wait for a runner forever. A sync brings back the ones T3
    changed (as delete/modify conflicts) and adds new ones; the script removes both, and Flow CI
    fails while any remain.
-5. Run the focused tests for what changed, and merge the sync branch into `develop` with
-   `--no-ff`.
+5. Run `vp run typecheck`, lint and the full test lanes, and merge the sync branch into
+   `develop` with `--no-ff`.
 
-To sync with a specific T3 release instead of `t3/main`, fetch its tag on its own and merge the
-commit without keeping the tag: `git fetch t3 refs/tags/v0.1.6` then `git merge --no-ff FETCH_HEAD`.
+What the last sync taught:
 
-`rerere` records how each conflict was resolved and replays it in the next sync, so
-resolve carefully once. Check progress with
-`git rev-list --count develop..upstream/release` and `git rev-list --count develop..t3/main`.
+- Files that merge without a conflict break too: duplicate imports, a fork call to something T3
+  removed, a fork test that no longer fits. The repo-wide typecheck and the test lanes find them.
+- T3's agent texts and replay recordings say "T3 Code". Where the fork uses `BRAND.name`, take
+  T3's new text and brand every mention in it; one left over made a replay test hang.
+- `agentContextBudget.json` holds measured sizes. After a merge, set it to what
+  `AgentContextBudget.test.ts` reports.
+- Take T3's `pnpm-lock.yaml` and run `vp i`; it adds the fork's own dependencies back.
+- T3's merge overwrites `version` in the four release package files with its own number. Set
+  it back to the fork's last release with `node scripts/update-release-package-versions.ts <X.Y.Z>`,
+  and check `third-party-licenses.config.json` when the lockfile moved a dependency: its
+  overrides are pinned to exact versions and the desktop build stops on a mismatch.
+
+`rerere` records how each conflict was resolved and replays it the next time, so resolve
+carefully once. Check the distance with `git rev-list --count develop..upstream/release` and
+`git rev-list --count develop..t3/main`.
 
 ### Upstream's branch and tag names
 
@@ -190,6 +211,11 @@ app's update feed is the repository its release workflow runs in.
   version, so that service release must exist.
 - Before releasing, rename `[Unreleased]` in `CHANGELOG.md` to `[X.Y.Z] - <date>`: that section
   becomes the release text. Without one the page only points at the CHANGELOG.
+- In the same commit, run `node scripts/update-release-package-versions.ts X.Y.Z`. The release
+  workflows stamp the version into their builds anyway, but the repository should say the fork's
+  version too, so a local build is not named after T3 Code's. Flow CI fails while the package
+  versions differ from the newest released heading in `CHANGELOG.md`
+  (`scripts/fork/check-fork-version.mjs`).
 - Below that text every release page links to the install guide (`docs/user/install.md`).
 - Every push to `release` starts a service release of the next patch version on its own. When
   the push is only the base for a "Flow release" run, put `[skip ci]` in its merge commit.

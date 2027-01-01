@@ -372,6 +372,10 @@ export class CurationStore {
     return document;
     })();
   }
+  /** Runs several writes as one: either all of them are stored or none. */
+  atomically<T>(work: () => T): T {
+    return this.db.transaction(work)();
+  }
   save(checkpoint: CurationCheckpoint, input: SaveDocument): BrainDocument {
     if (input.kind === "memory")
       throw new Error("Standalone memory writes are disabled. Maintain conversation notes, Auto-Docs or Auto-Skills.");

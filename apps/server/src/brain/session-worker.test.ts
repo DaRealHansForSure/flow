@@ -17,8 +17,14 @@ it.effect(
         "search_knowledge",
         "source_read",
         "source_search",
+        "update_knowledge",
       ]);
       expect(tools.find((tool) => tool.name === "remember")?.annotations?.readOnlyHint).toBe(false);
+      // Not read-only, so chats without a project are refused; destructive, so harnesses ask.
+      expect(tools.find((tool) => tool.name === "update_knowledge")?.annotations).toMatchObject({
+        readOnlyHint: false,
+        destructiveHint: true,
+      });
       expect(tools.find((tool) => tool.name === "source_read")?.inputSchema).toMatchObject({
         properties: { revision: { type: "string" } },
       });

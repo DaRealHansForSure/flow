@@ -1,18 +1,22 @@
 # Worklog
 
-Updated: 2026-11-11 23:58
+Updated: 2027-01-01 19:30
 
 ## Current focus
 
-- **Topic:** Release 0.2.4 (service and desktop): Update all for connected environments
-- **Goal:** `flow-v0.2.4` published with the service and the desktop app from `release`
-- **Branch:** develop; `main` and `release` carry 0.2.4
-- **Last step done:** 0.2.4 branches rebuilt and force-pushed; old 0.2.4 tags removed
-- **Next step:** delete the old "Flow 0.2.4" release on GitHub, then run "Flow release" on `release` with 0.2.4
-- **Open questions / blockers:** `flowApplyBrowserUpdate` missing in `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
+- **Topic:** T3 Code sync stopped at v0.1.7
+- **Goal:** keep `develop` working on the v0.1.7 base; take later T3 fixes one at a time
+- **Branch:** develop (54898c2f98), ahead of `origin/develop`, nothing pushed
+- **Last step done:** the failures that came with the sync are fixed; full test lanes pass on `develop` (server 6629, web unit 4992, web browser 759, packages 1622 after the last fix)
+- **Next step:** push `develop` on the owner's word
+- **Open questions / blockers:** owner decided on 2027-01-01 to stop whole-release T3 syncs because T3 drifts from the fork (from v0.1.7 to `t3/main`: 477 conflicting files); the "Syncing with upstream" section in `CLAUDE.md` still describes the old routine; managed policy limits are not shown in the fork's composer chip and project default permissions; `UsageService.test.ts` has a test that fails by date; fork PR #3 still open on GitHub with base `main`; `origin/feat/windows-desktop` unmerged
 
 ## Finished features
 
+- 2027-01-01 - T3 Code v0.1.6 and v0.1.7 merged on the sync branch (fda0b94b85, 5522eddeba); repo-wide typecheck fixed (f9799753f7); /clear compiles under React Compiler (b5819092dc)
+- 2027-01-01 - `update_knowledge` tool and Retire/Restore on the Brain page (9037b01c1), merged into develop
+- 2027-01-01 - Review fixes for `update_knowledge` (823d8426b7, 8af79bfc9a, e4328cea5d), browser tests on an existing Chromium (8519235047), client guard for Flow updates
+- 2027-01-01 - Fork PR #3 merged: manage Brains in the app, chat groups, /clear (e3a8602ab)
 - 2026-11-11 - Update all for connected environments (PR #1, da71751cf), merged into develop
 - 2026-10-31 - Release 0.2.3 (service and desktop): Forget this device, Windows bundle, Background status
 - 2026-10-31 - Security review fixes F2-F4, plan feedback, Android Chrome Back, Windows bundle (develop)

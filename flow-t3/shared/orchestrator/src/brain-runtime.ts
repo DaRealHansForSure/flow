@@ -8,11 +8,14 @@ import { CurationCoordinator } from "./curation/coordinator.js";
 import { CurationStore } from "./curation/store.js";
 import { registerCuratorMcp } from "./curation/tools.js";
 import { CurationPublicTools } from "./curation/public-tools.js";
+import { registerKnowledgeRoutes, retiredKnowledgeDocuments, updateKnowledge, type KnowledgeUpdate, type RecordKnowledgeUpdate } from "./curation/knowledge-edit.js";
 import type { BrainContributor, BrainDocumentSync, BrainDocumentSyncAck } from "./curation/types.js";
 import type { BrainCurationOutputs, BrainCuratorReply, BrainCuratorRun } from "../../runtime/src/contracts.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { sessionContext, type SessionContext } from "../../graph-gateway/src/session-context.js";
+
+const BRAIN_PAGE_SESSION = "t3-brain-page";
 
 async function session(actor: string) {
   const { createSessionMcp } = await import("../../graph-gateway/src/session-mcp.js");
@@ -95,6 +98,19 @@ if (process.argv.includes("--catalog")) {
   const memoryStore = await import("./memory/store.js");
   const documents = new CurationStore(db, Date.now, (id, text) => { void memoryStore.refreshMemoryEmbedding(id, text).catch(() => {}); });
   const publicDocuments = new CurationPublicTools(documents);
+  // An agent's edit is stored in its own conversation first: that row is the evidence the
+  // changed document cites, and the curator reads it on its next pass over the chat.
+  const recordKnowledgeUpdate = (session: string | null, repo: string | null): RecordKnowledgeUpdate => record => {
+    const sessionId = session ?? `t3-knowledge-${NodeCrypto.randomUUID()}`;
+    const stored = capture({
+      context: { session: sessionId.replace(/^t3-/, ""), ...(repo ? { repo } : {}) },
+      receipt: `knowledge:${NodeCrypto.randomUUID()}`,
+      kind: "update",
+      data: record,
+    });
+    return { sessionId: stored.id, repo, after: stored.sequence - 1, through: stored.sequence };
+  };
+  registerKnowledgeRoutes(app, documents, recordKnowledgeUpdate, () => process.send?.({ documentsChanged: true }));
   let nextCuratorRequest = 0;
   const curatorRequests = new Map<number, {resolve:(result:BrainCuratorReply)=>void;reject:(error:Error)=>void}>();
   const runCurator = (curatorRun: BrainCuratorRun): Promise<BrainCuratorReply> => {
@@ -258,10 +274,14 @@ if (process.argv.includes("--catalog")) {
         result = id ? documents.get(id) ?? null : documents.list().filter(doc=>doc.kind!=="notes");
       } else if (message.method === "knowledge") {
         const legacy = db.prepare("SELECT id,claim,kind,repo FROM memories WHERE status = 'active' AND ('mem:' || id) NOT IN (SELECT id FROM brain_documents) ORDER BY updated_at DESC").all() as Array<{id:string;claim:string;kind:string;repo:string|null}>;
-        result = {documents:documents.list().filter(doc=>doc.kind!=="notes"),memories:legacy.map(memory=>({
+        result = {documents:documents.list().filter(doc=>doc.kind!=="notes"),retired:retiredKnowledgeDocuments(documents),memories:legacy.map(memory=>({
           id:memory.id,kind:memory.kind==="preference"?"Preference":memory.kind==="gotcha"?"Gotcha":"Decision",
           title:memory.claim.split("\n")[0].slice(0,140),body:memory.claim,source:memory.repo??"Conversation",entityIds:[],
         }))};
+      } else if (message.method === "updateKnowledge") {
+        // Changes made on the Brain page share one conversation, which no curator reads.
+        result = updateKnowledge(documents, message.params as unknown as KnowledgeUpdate, recordKnowledgeUpdate(BRAIN_PAGE_SESSION, null));
+        process.send?.({ documentsChanged: true });
       } else if (message.method === "call") {
         const context = message.params.context as SessionContext;
         const name=String(message.params.name), args=message.params.arguments as Record<string,unknown>;
