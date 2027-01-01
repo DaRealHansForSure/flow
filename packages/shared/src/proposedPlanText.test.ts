@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { proposedPlanTitle } from "./proposedPlanText";
+import { proposedPlanTitle } from "./proposedPlanText.ts";
 
 describe("proposedPlanTitle", () => {
   it.each([

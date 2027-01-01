@@ -1796,9 +1796,10 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
       wc.setZoomFactor(currentTab.zoomFactor),
     );
     // Flow: trackpad and touch pinches magnify the page on screen without changing its zoom.
-    yield* attempt({ operation: "registerWebview.visualZoomLimits", tabId, webContentsId }, () =>
-      wc.setVisualZoomLevelLimits(1, 4),
-    ).pipe(Effect.ignore);
+    yield* attempt({ operation: "registerWebview.visualZoomLimits", tabId, webContentsId }, () => {
+      // Electron applies the limits on its own time; nothing here waits on the promise.
+      void wc.setVisualZoomLevelLimits(1, 4);
+    }).pipe(Effect.ignore);
     // Replacement guests start unmuted; restore mute before publishing them.
     yield* attempt({ operation: "registerWebview.restoreAudioMuted", tabId, webContentsId }, () =>
       wc.setAudioMuted(currentTab.audioMuted),

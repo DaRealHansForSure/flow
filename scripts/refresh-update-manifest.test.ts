@@ -1,3 +1,4 @@
+// @effect-diagnostics nodeBuiltinImport:off - builds real release files on disk for the script under test.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
