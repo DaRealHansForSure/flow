@@ -620,6 +620,7 @@ export class BrainRuntime {
       edges: [] as BrainKnowledge["edges"][number][],
       memories: [...curated.memories] as BrainKnowledge["memories"][number][],
       documents: curated.documents,
+      ...("retired" in curated && curated.retired ? { retired: curated.retired } : {}),
     };
     for (const source of workspace.sources) {
       if (!source.revision) continue;
@@ -1051,6 +1052,20 @@ export class BrainRuntime {
     }
     if (command.action === "delete") {
       await this.deleteWorkspace(workspace);
+      return null;
+    }
+    if (command.action === "updateDocument") {
+      // A Cloud Brain's documents live on its host, which has no such operation yet.
+      if (workspace.remote) {
+        throw new Error("Retire and restore documents on the computer that hosts this Brain.");
+      }
+      const reason =
+        command.operation === "retire"
+          ? "Retired by a person on the Brain page."
+          : "Restored by a person on the Brain page.";
+      await (
+        await this.sessionWorker(workspace)
+      ).updateKnowledge(command.documentId, command.operation, reason);
       return null;
     }
     if (command.action === "configureNotes") {

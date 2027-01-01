@@ -35,6 +35,7 @@ const decodeDocument = Schema.decodeUnknownSync(Schema.NullOr(BrainDocument));
 const decodeKnowledge = Schema.decodeUnknownSync(
   Schema.Struct({
     documents: Schema.Array(BrainDocumentSummary),
+    retired: Schema.optionalKey(Schema.Array(BrainDocumentSummary)),
     memories: Schema.Array(BrainMemory),
   }),
 );
@@ -210,6 +211,9 @@ export async function startSessionWorker(
       decodeChatMemories(await request("chatMemories", { session, revision, outputs })),
     document: async (id: string) => decodeDocument(await request("documents", { id })),
     knowledge: async () => decodeKnowledge(await request("knowledge", {})),
+    /** Retires or restores one Auto-Doc or Auto-Skill on behalf of the Brain page. */
+    updateKnowledge: (id: string, action: "retire" | "restore", reason: string) =>
+      request("updateKnowledge", { id, action, reason }),
     exportBrain: (path: string) => request("exportBrain", { path }),
     importBrain: (path: string, instance: string, source: string) =>
       request("importBrain", { path, instance, source }),

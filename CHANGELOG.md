@@ -21,6 +21,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Edit next to them changes the Brain on screen. It replaces the settings gear.
 - **Brain icons.** Edit has the project icon picker for a Brain: icons with a color, emoji or
   letters. A project's Brain setting links there with Edit brain.
+- **Agents can correct the Brain.** The new `update_knowledge` tool lets a coding agent edit an
+  Auto-Doc or Auto-Skill, retire one that is wrong or outdated, and restore a retired one. Each
+  change needs a reason, which is kept with the document. Retired documents leave search and the
+  agent's overview but are not deleted. Local Brains only; conversation notes and the code graph
+  are not editable this way.
+- **Retire and restore on the Brain page.** An opened Auto-Doc or Auto-Skill has Retire; retired
+  ones stay listed after the active ones, marked as hidden from agents, with Restore.
 - **Rename and delete Brains.** Edit renames a local Brain and deletes it with its graph,
   docs, skills and notes after you type its name. Projects and chats that used it stay, without a
   Brain. `flow brains rename` and `flow brains delete` do the same from the command line.
