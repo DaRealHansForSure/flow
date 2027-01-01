@@ -891,7 +891,7 @@
     },
     {
       "name": "redis",
-      "version": "5.12.1",
+      "version": "5.12.5",
       "sourceUrl": "https://github.com/redis/node-redis",
       "generatedNotice": {
         "licenseId": "MIT",
@@ -900,7 +900,7 @@
     },
     {
       "name": "@redis/client",
-      "version": "5.12.1",
+      "version": "5.12.5",
       "sourceUrl": "https://github.com/redis/node-redis",
       "generatedNotice": {
         "licenseId": "MIT",
@@ -909,7 +909,7 @@
     },
     {
       "name": "@redis/bloom",
-      "version": "5.12.1",
+      "version": "5.12.5",
       "sourceUrl": "https://github.com/redis/node-redis",
       "generatedNotice": {
         "licenseId": "MIT",
@@ -918,7 +918,7 @@
     },
     {
       "name": "@redis/json",
-      "version": "5.12.1",
+      "version": "5.12.5",
       "sourceUrl": "https://github.com/redis/node-redis",
       "generatedNotice": {
         "licenseId": "MIT",
@@ -927,7 +927,7 @@
     },
     {
       "name": "@redis/search",
-      "version": "5.12.1",
+      "version": "5.12.5",
       "sourceUrl": "https://github.com/redis/node-redis",
       "generatedNotice": {
         "licenseId": "MIT",
@@ -936,7 +936,7 @@
     },
     {
       "name": "@redis/time-series",
-      "version": "5.12.1",
+      "version": "5.12.5",
       "sourceUrl": "https://github.com/redis/node-redis",
       "generatedNotice": {
         "licenseId": "MIT",
