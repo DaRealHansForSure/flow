@@ -141,14 +141,16 @@ function applyServerConfigEvent(
       }));
     case "settingsUpdated":
       return Option.map(current, (projection) => {
+        const settings = reuseUnchanged(projection.config.settings, event.payload.settings);
+        // Unchanged settings cannot change the fold, so the config keeps its identity.
+        if (settings === projection.config.settings) {
+          return { ...projection, latestEvent: event, source: "live" as const };
+        }
         const advertisedPullRequests =
           projection.advertisedPullRequests ??
           readAdvertisedPullRequestCapabilities(projection.config);
         const config = applyPullRequestsSetting(
-          {
-            ...projection.config,
-            settings: reuseUnchanged(projection.config.settings, event.payload.settings),
-          },
+          { ...projection.config, settings },
           advertisedPullRequests,
         );
         return {
