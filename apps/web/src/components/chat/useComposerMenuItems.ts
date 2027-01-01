@@ -64,6 +64,8 @@ export function useComposerMenuItems({
   pullRequestRepository,
   threadPullRequests,
   planModeUiEnabled,
+  sideChatAvailable,
+  sideChatDisabledReason,
   compactSlashCommandAvailable,
   mcpCommandAvailable,
   clearCommandAvailable,
@@ -82,6 +84,8 @@ export function useComposerMenuItems({
   readonly pullRequestRepository: string | null;
   readonly threadPullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined;
   readonly planModeUiEnabled: boolean;
+  readonly sideChatAvailable: boolean;
+  readonly sideChatDisabledReason: string | null;
   readonly compactSlashCommandAvailable: boolean;
   /** Flow: the chat can open an MCP tab. */
   readonly mcpCommandAvailable: boolean;
@@ -260,6 +264,24 @@ export function useComposerMenuItems({
                 command: "clear",
                 label: "/clear",
                 description: "Delete this chat's messages and start over",
+              },
+            ] as const)
+          : []),
+        ...(sideChatAvailable
+          ? ([
+              {
+                id: "slash:side",
+                type: "slash-command",
+                command: "side",
+                label: "/side",
+                description: sideChatDisabledReason ?? "Ask a side question in a new side chat",
+              },
+              {
+                id: "slash:btw",
+                type: "slash-command",
+                command: "btw",
+                label: "/btw",
+                description: sideChatDisabledReason ?? "Same as /side",
               },
             ] as const)
           : []),

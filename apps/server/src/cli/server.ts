@@ -71,10 +71,12 @@ export const runDefaultServerCommand = Effect.fn("server.runDefaultServerCommand
 
 export const startCommand = Command.make("start", { ...sharedServerCommandFlags }).pipe(
   Command.withDescription(`Run the ${BRAND.name} server.`),
+  Command.unlisted,
   Command.withHandler((flags) => runServerCommand(flags, { rejectRunningServer: true })),
 );
 
 export const serveCommand = Command.make("serve", { ...sharedServerCommandFlags }).pipe(
+  Command.withShortDescription("Run T3 Code in this terminal, with no browser."),
   Command.withDescription(
     `Run the ${BRAND.name} server without opening a browser and print headless pairing details.`,
   ),

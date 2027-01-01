@@ -27,6 +27,7 @@ import { createModelSelection } from "@t3tools/shared/model";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../../branding";
+import { AboutVersionTitle } from "./AboutVersionTitle";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { FORK_HAS_T3_RELEASE_CHANNELS } from "../../forkReleases";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
@@ -145,15 +146,6 @@ const QUIT_CONFIRMATION_MODE_LABELS: Record<QuitConfirmationMode, string> = {
 };
 
 const DEFAULT_DRIVER_KIND = ProviderDriverKind.make("codex");
-function AboutVersionTitle() {
-  return (
-    <span className="inline-flex items-baseline gap-2">
-      <span>Web app</span>
-      <code className="text-2xs font-medium text-muted-foreground">{APP_VERSION}</code>
-    </span>
-  );
-}
-
 /** Flow: the update track comes first, then every version (`versions` below this app's). */
 function AboutVersionSection(props: { readonly versions: ReactNode }) {
   const updateState = useDesktopUpdateState();
