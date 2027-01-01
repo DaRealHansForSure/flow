@@ -8,6 +8,20 @@ on every device that uses this computer.
 notes. Its projects and chats stay, without a Brain. Cancel running indexing first. A Cloud Brain is
 managed where it is hosted; here you can only disconnect it.
 
+# Correct or remove what the Brain knows
+
+Auto-Docs and Auto-Skills are written by the notes agent, and it can get things wrong.
+
+- **Ask your agent.** In a chat connected to the Brain, say what is wrong ("that release doc is
+  outdated, retire it" or "fix the port number in the setup doc"). The agent changes the document
+  and records why.
+
+Retiring hides a document from agents: it no longer appears in their searches or overview. It is
+not deleted. Ask an agent to list and restore retired documents to bring one back.
+
+This works for Brains on this computer. Conversation notes cannot be edited: tell the agent what
+to remember instead, and the notes follow. A chat without a project can only read its Brain.
+
 # Move your Brain to Cloud
 
 In **Brain**, select the local Brain you want to move, then choose **Connect cloud**.
