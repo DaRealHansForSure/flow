@@ -78,6 +78,16 @@ function chatCenterX(): number | undefined {
   return box && box.width > 0 ? box.left + box.width / 2 : undefined;
 }
 
+/** Runs the cleanup once the work settles, also when it fails. React Compiler cannot compile
+ * `try`/`finally`, so this stays outside the hook. */
+async function runThenCleanUp(work: () => Promise<void>, cleanUp: () => void): Promise<void> {
+  try {
+    await work();
+  } finally {
+    cleanUp();
+  }
+}
+
 /**
  * Fork: `/clear` replaces a chat with an empty one that keeps its name, settings and folder. The
  * old chat is deleted last, so a failure on the way never loses messages without a new chat.
@@ -131,11 +141,10 @@ export function useClearThread() {
     const replacement = scopeThreadRef(environmentId, newThreadId());
     const newKey = scopedThreadKey(replacement);
     swapHiddenChat(null, newKey);
-    try {
-      await swapThread(target, replacement, thread);
-    } finally {
-      swapHiddenChat(newKey, null);
-    }
+    await runThenCleanUp(
+      () => swapThread(target, replacement, thread),
+      () => swapHiddenChat(newKey, null),
+    );
   };
 
   const swapThread = async (
@@ -213,10 +222,9 @@ export function useClearThread() {
       return;
     }
     clearing.add(key);
-    try {
-      await replaceThread(target);
-    } finally {
-      clearing.delete(key);
-    }
+    await runThenCleanUp(
+      () => replaceThread(target),
+      () => clearing.delete(key),
+    );
   };
 }
