@@ -1,19 +1,20 @@
 # Worklog
 
-Updated: 2027-01-01 12:00
+Updated: 2027-01-01 16:30
 
 ## Current focus
 
 - **Topic:** T3 Code sync after two months of drift
 - **Goal:** `develop` on a current T3 Code base without losing the fork's Brain and phone work
-- **Branch:** develop, 14 commits ahead of `origin/develop`, nothing pushed
-- **Last step done:** trial merge of `t3/main` (e87a8ba23f) aborted: 16939 commits behind, 509 conflicting files (184 `apps/web`, 135 `apps/server`)
-- **Next step:** owner decides how to sync: one merge of `t3/main`, or stepwise through the T3 release tags from v0.1.6 on
-- **Open questions / blockers:** `update_knowledge` tests written but not run, and not yet tried in the Dev Flow; no eval covers Brain tools; `flowApplyBrowserUpdate` missing in `CLIENT_GUARDED_RPC_SCOPES`; `origin/feat/windows-desktop` unmerged
+- **Branch:** develop, ahead of `origin/develop`, nothing pushed
+- **Last step done:** `update_knowledge` reviewed, fixed and tested (orchestrator, gateway, server Brain, work log and web Brain suites pass); `flowApplyBrowserUpdate` guarded on the client
+- **Next step:** owner decides how to sync: one merge of `t3/main` (trial: 16939 commits behind, 509 conflicting files), or stepwise through the T3 release tags from v0.1.6 on
+- **Open questions / blockers:** `update_knowledge` and Retire/Restore not yet tried in the Dev Flow; nothing stops the notes agent from re-activating a retired document; no eval covers Brain tools; fork PR #3 still open on GitHub with base `main`; `origin/feat/windows-desktop` unmerged; SSH to `origin` fails with `Host key verification failed`; web browser tests on Ubuntu 26.04 need `FLOW_BROWSER_TEST_CHROMIUM`
 
 ## Finished features
 
 - 2027-01-01 - `update_knowledge` tool and Retire/Restore on the Brain page (9037b01c1), merged into develop
+- 2027-01-01 - Review fixes for `update_knowledge` (823d8426b7, 8af79bfc9a, e4328cea5d), browser tests on an existing Chromium (8519235047), client guard for Flow updates
 - 2027-01-01 - Fork PR #3 merged: manage Brains in the app, chat groups, /clear (e3a8602ab)
 - 2026-11-11 - Update all for connected environments (PR #1, da71751cf), merged into develop
 - 2026-10-31 - Release 0.2.3 (service and desktop): Forget this device, Windows bundle, Background status
